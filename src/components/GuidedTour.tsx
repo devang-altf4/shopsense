@@ -164,28 +164,44 @@ export function GuidedTour({
   const estimatedCardHeight = 296;
   let cardTop = Math.max(72, (viewport.height - estimatedCardHeight) / 2);
   let cardLeft = Math.max(12, (viewport.width - cardWidth) / 2);
-  let cardPlacement: "below" | "above" | "center" = "center";
+  let cardPlacement: "below" | "above" | "right" | "left" | "center" = "center";
 
   if (rect) {
     const spaceBelow = viewport.height - cutBottom;
     const spaceAbove = cutTop;
+    const spaceRight = viewport.width - cutRight;
+    const spaceLeft = cutLeft;
 
     if (spaceBelow >= estimatedCardHeight + 24) {
       cardPlacement = "below";
       cardTop = cutBottom + 20;
+      const idealLeft = cutLeft + cutWidth / 2 - cardWidth / 2;
+      cardLeft = Math.min(Math.max(12, idealLeft), viewport.width - cardWidth - 12);
     } else if (spaceAbove >= estimatedCardHeight + 24) {
       cardPlacement = "above";
       cardTop = Math.max(14, cutTop - estimatedCardHeight - 20);
+      const idealLeft = cutLeft + cutWidth / 2 - cardWidth / 2;
+      cardLeft = Math.min(Math.max(12, idealLeft), viewport.width - cardWidth - 12);
+    } else if (spaceRight >= cardWidth + 28) {
+      cardPlacement = "right";
+      cardLeft = cutRight + 20;
+      cardTop = Math.min(
+        Math.max(16, cutTop + cutHeight / 2 - estimatedCardHeight / 2),
+        viewport.height - estimatedCardHeight - 16,
+      );
+    } else if (spaceLeft >= cardWidth + 28) {
+      cardPlacement = "left";
+      cardLeft = Math.max(12, cutLeft - cardWidth - 20);
+      cardTop = Math.min(
+        Math.max(16, cutTop + cutHeight / 2 - estimatedCardHeight / 2),
+        viewport.height - estimatedCardHeight - 16,
+      );
     } else {
       cardPlacement = "below";
       cardTop = Math.max(14, viewport.height - estimatedCardHeight - 16);
+      const idealLeft = cutLeft + cutWidth / 2 - cardWidth / 2;
+      cardLeft = Math.min(Math.max(12, idealLeft), viewport.width - cardWidth - 12);
     }
-
-    const idealLeft = cutLeft + cutWidth / 2 - cardWidth / 2;
-    cardLeft = Math.min(
-      Math.max(12, idealLeft),
-      viewport.width - cardWidth - 12,
-    );
   }
 
   const pointerLeft = rect
@@ -213,6 +229,7 @@ export function GuidedTour({
 
   const showConnectorArrow =
     Boolean(rect) &&
+    (cardPlacement === "below" || cardPlacement === "above") &&
     Math.abs(arrowEndY - arrowStartY) >= 14 &&
     Math.abs(arrowEndY - arrowStartY) <= 180;
 

@@ -701,7 +701,7 @@ export function ShopSenseWorkspace() {
                   disabled={seedingPreset !== null}
                   onClick={() => handleLoadPreset(preset.key)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
+                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition",
                     active
                       ? "bg-white text-[#1D1D1F] shadow-xs"
                       : "text-[#6E6E73] hover:text-[#1D1D1F]",
@@ -909,90 +909,97 @@ export function ShopSenseWorkspace() {
         {loading || !shop || !summary ? (
           <WorkspaceSkeleton />
         ) : (
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-          >
-            {activeTab === "triage" && (
-              <div
-                id="panel-triage"
-                role="tabpanel"
-                aria-labelledby="tab-triage"
-              >
-                <div className="no-print">
-                  <SummaryStrip
-                    summary={summary}
-                    currencySymbol={shop.currencySymbol}
+          <>
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+            >
+              {activeTab === "triage" && (
+                <div
+                  id="panel-triage"
+                  role="tabpanel"
+                  aria-labelledby="tab-triage"
+                >
+                  <div className="no-print">
+                    <SummaryStrip
+                      summary={summary}
+                      currencySymbol={shop.currencySymbol}
+                      shop={shop}
+                      items={items}
+                      activeFilter={statusFilter}
+                      onSelectFilter={setStatusFilter}
+                      onLaunchSpotlightPromo={handlePromoteItem}
+                      onNotify={notify}
+                    />
+                  </div>
+
+                  <TriageQueue
                     shop={shop}
                     items={items}
-                    activeFilter={statusFilter}
-                    onSelectFilter={setStatusFilter}
-                    onLaunchSpotlightPromo={handlePromoteItem}
+                    statusFilter={statusFilter}
+                    onStatusFilterChange={setStatusFilter}
+                    onPromoteItem={handlePromoteItem}
+                    onUpdateQuantity={handleUpdateQuantity}
+                    onDeleteItem={handleDeleteItem}
+                    onNotify={notify}
+                    latestCampaign={activeCampaign}
+                    onOpenPromoStudio={() => setActiveTab("promo")}
+                  />
+                </div>
+              )}
+
+              {activeTab === "promo" && (
+                <div
+                  id="panel-promo"
+                  role="tabpanel"
+                  aria-labelledby="tab-promo"
+                >
+                  <PromoStudio
+                    shop={shop}
+                    items={items}
+                    preselectedItemId={preselectedItemId}
+                    activeCampaign={activeCampaign}
+                    onCampaignGenerated={handleCampaignGenerated}
                     onNotify={notify}
                   />
                 </div>
+              )}
 
-                <TriageQueue
-                  shop={shop}
-                  items={items}
-                  statusFilter={statusFilter}
-                  onStatusFilterChange={setStatusFilter}
-                  onPromoteItem={handlePromoteItem}
-                  onUpdateQuantity={handleUpdateQuantity}
-                  onDeleteItem={handleDeleteItem}
-                  onNotify={notify}
-                  latestCampaign={activeCampaign}
-                  onOpenPromoStudio={() => setActiveTab("promo")}
-                />
-              </div>
-            )}
+              {activeTab === "ingest" && (
+                <div
+                  id="panel-ingest"
+                  role="tabpanel"
+                  aria-labelledby="tab-ingest"
+                >
+                  <InventoryManager
+                    shopId={shopId}
+                    currencySymbol={shop.currencySymbol}
+                    onAddItem={handleAddItem}
+                    onBulkImport={handleBulkImport}
+                    onNotify={notify}
+                  />
+                </div>
+              )}
 
-            {activeTab === "promo" && (
-              <div id="panel-promo" role="tabpanel" aria-labelledby="tab-promo">
-                <PromoStudio
-                  shop={shop}
-                  items={items}
-                  preselectedItemId={preselectedItemId}
-                  activeCampaign={activeCampaign}
-                  onCampaignGenerated={handleCampaignGenerated}
-                  onNotify={notify}
-                />
-              </div>
-            )}
+              {activeTab === "history" && (
+                <div
+                  id="panel-history"
+                  role="tabpanel"
+                  aria-labelledby="tab-history"
+                >
+                  <CampaignHistory
+                    shop={shop}
+                    campaigns={campaigns}
+                    onOpenCampaign={handleOpenCampaign}
+                    onDeleteCampaign={handleDeleteCampaign}
+                  />
+                </div>
+              )}
+            </motion.div>
 
-            {activeTab === "ingest" && (
-              <div
-                id="panel-ingest"
-                role="tabpanel"
-                aria-labelledby="tab-ingest"
-              >
-                <InventoryManager
-                  shopId={shopId}
-                  currencySymbol={shop.currencySymbol}
-                  onAddItem={handleAddItem}
-                  onBulkImport={handleBulkImport}
-                  onNotify={notify}
-                />
-              </div>
-            )}
-
-            {activeTab === "history" && (
-              <div
-                id="panel-history"
-                role="tabpanel"
-                aria-labelledby="tab-history"
-              >
-                <CampaignHistory
-                  shop={shop}
-                  campaigns={campaigns}
-                  onOpenCampaign={handleOpenCampaign}
-                  onDeleteCampaign={handleDeleteCampaign}
-                />
-              </div>
-            )}
-
+            {/* Mounted outside keyed tab container so cross-tab walkthrough & modal never remount */}
             <ShopSettingsModal
               shop={shop}
               open={settingsOpen}
@@ -1006,7 +1013,7 @@ export function ShopSenseWorkspace() {
               onClose={handleCloseTour}
               onStepChange={handleTourStepChange}
             />
-          </motion.div>
+          </>
         )}
       </main>
 
