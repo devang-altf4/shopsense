@@ -9,6 +9,7 @@ out/
 
 # Testing & coverage
 coverage/
+*.tsbuildinfo
 
 # Local environment secrets (NEVER commit)
 .env
