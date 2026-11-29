@@ -1,14 +1,16 @@
 "use client";
 
+import { motion } from "motion/react";
 import {
   AlertTriangle,
   Archive,
   CheckCircle2,
   Clock,
-  TrendingUp,
 } from "lucide-react";
 import type { TriageStatus, TriageSummary } from "@/domain/types";
+import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
+import { AnimatedNumber } from "./ui/AnimatedNumber";
 
 interface SummaryStripProps {
   summary: TriageSummary;
@@ -23,60 +25,68 @@ export function SummaryStrip({
   activeFilter = "all",
   onSelectFilter,
 }: SummaryStripProps) {
+  const total = Math.max(summary.totalSkus, 1);
+
   const cards: Array<{
     id: TriageStatus;
     label: string;
-    value: string;
-    subtext: string;
+    count: number;
+    metricText: string;
+    sharePercent: number;
     icon: typeof Clock;
-    borderClass: string;
-    activeRing: string;
-    iconBg: string;
-    pillText: string;
+    dotColor: string;
+    barColor: string;
+    activeBorder: string;
+    iconColor: string;
   }> = [
     {
       id: "expiring_soon",
       label: "Expiring Soon",
-      value: String(summary.expiringCount),
-      subtext: `${formatMoney(summary.expiryCapitalAtRisk, currencySymbol)} value at risk`,
+      count: summary.expiringCount,
+      metricText: `${formatMoney(summary.expiryCapitalAtRisk, currencySymbol)} at risk`,
+      sharePercent: Math.round((summary.expiringCount / total) * 100),
       icon: Clock,
-      borderClass: "border-red-200 hover:border-red-400",
-      activeRing: "ring-2 ring-red-600 border-red-500 bg-red-50/80",
-      iconBg: "bg-gradient-to-br from-red-600 to-rose-700 text-white",
-      pillText: "text-red-800",
+      dotColor: "bg-red-600",
+      barColor: "bg-red-600",
+      activeBorder: "border-red-600 ring-1 ring-red-600/20 bg-red-50/30",
+      iconColor: "text-red-700",
     },
     {
       id: "stockout_risk",
       label: "Stockout Risk",
-      value: String(summary.stockoutRiskCount),
-      subtext: `${summary.reorderLineCount} fast-mover${summary.reorderLineCount === 1 ? "" : "s"} to reorder`,
+      count: summary.stockoutRiskCount,
+      metricText: `${summary.reorderLineCount} reorder line${summary.reorderLineCount === 1 ? "" : "s"}`,
+      sharePercent: Math.round((summary.stockoutRiskCount / total) * 100),
       icon: AlertTriangle,
-      borderClass: "border-amber-200 hover:border-amber-400",
-      activeRing: "ring-2 ring-amber-600 border-amber-500 bg-amber-50/80",
-      iconBg: "bg-gradient-to-br from-amber-600 to-orange-700 text-white",
-      pillText: "text-amber-900",
+      dotColor: "bg-amber-600",
+      barColor: "bg-amber-500",
+      activeBorder: "border-amber-600 ring-1 ring-amber-600/20 bg-amber-50/30",
+      iconColor: "text-amber-700",
     },
     {
       id: "dead_stock",
       label: "Slow / Excess",
-      value: String(summary.deadStockCount),
-      subtext: `${formatMoney(summary.deadStockCapitalTiedUp, currencySymbol)} cash tied up`,
+      count: summary.deadStockCount,
+      metricText: `${formatMoney(summary.deadStockCapitalTiedUp, currencySymbol)} locked`,
+      sharePercent: Math.round((summary.deadStockCount / total) * 100),
       icon: Archive,
-      borderClass: "border-violet-200 hover:border-violet-400",
-      activeRing: "ring-2 ring-violet-600 border-violet-500 bg-violet-50/80",
-      iconBg: "bg-gradient-to-br from-violet-600 to-purple-700 text-white",
-      pillText: "text-violet-900",
+      dotColor: "bg-violet-600",
+      barColor: "bg-violet-600",
+      activeBorder: "border-violet-600 ring-1 ring-violet-600/20 bg-violet-50/30",
+      iconColor: "text-violet-700",
     },
     {
       id: "healthy",
-      label: "Healthy Shelves",
-      value: String(summary.healthyCount),
-      subtext: `${summary.totalSkus} items • ${formatMoney(summary.totalRetailValue, currencySymbol)}`,
+      label: "Healthy Stock",
+      count: summary.healthyCount,
+      metricText: `${formatMoney(summary.totalRetailValue, currencySymbol)} retail`,
+      sharePercent: Math.round((summary.healthyCount / total) * 100),
       icon: CheckCircle2,
-      borderClass: "border-emerald-200 hover:border-emerald-400",
-      activeRing: "ring-2 ring-emerald-600 border-emerald-500 bg-emerald-50/80",
-      iconBg: "bg-gradient-to-br from-emerald-600 to-teal-700 text-white",
-      pillText: "text-emerald-900",
+      dotColor: "bg-emerald-600",
+      barColor: "bg-emerald-600",
+      activeBorder:
+        "border-emerald-700 ring-1 ring-emerald-700/20 bg-emerald-50/30",
+      iconColor: "text-emerald-700",
     },
   ];
 
@@ -84,81 +94,129 @@ export function SummaryStrip({
     <section
       aria-labelledby="triage-summary-heading"
       data-tour="health-cards"
-      className="mb-6"
+      className="mb-6 space-y-3"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="triage-summary-heading"
-          className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-slate-700"
+          className="text-xs font-semibold uppercase tracking-wider text-zinc-600"
         >
-          <TrendingUp
-            className="h-4 w-4 text-emerald-700"
-            aria-hidden="true"
-          />
-          Today&apos;s Shelf Pulse
+          Inventory Health Overview
         </h2>
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-xs ring-1 ring-slate-200">
-          {summary.totalUnits.toLocaleString("en-IN")} units on hand
-          {onSelectFilter ? " • Tap a card to filter" : ""}
-        </span>
+        <p className="font-mono text-xs text-zinc-600">
+          <span className="font-semibold text-zinc-900">
+            {summary.totalSkus}
+          </span>{" "}
+          SKUs &middot;{" "}
+          <span className="font-semibold text-zinc-900">
+            {summary.totalUnits.toLocaleString("en-IN")}
+          </span>{" "}
+          units tracked
+        </p>
       </div>
 
+      {/* Tremor-style Clean Hairline KPI Grid */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
           const isSelected = activeFilter === card.id;
           const interactive = Boolean(onSelectFilter);
 
-          const cardInner = (
+          const inner = (
             <>
-              <div className="flex items-start justify-between gap-2">
-                <span
-                  className={`text-xs font-extrabold uppercase tracking-wide ${card.pillText}`}
-                >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700">
+                  <span
+                    aria-hidden="true"
+                    className={cn("h-2 w-2 rounded-full", card.dotColor)}
+                  />
                   {card.label}
                 </span>
-                <span
-                  className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm ${card.iconBg}`}
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                <Icon
+                  className={cn("h-4 w-4 shrink-0", card.iconColor)}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="mt-3 flex items-baseline justify-between gap-2">
+                <AnimatedNumber
+                  value={card.count}
+                  className="text-3xl font-semibold tracking-tight tabular-nums text-zinc-950"
+                />
+                <span className="font-mono text-xs font-medium text-zinc-600">
+                  {card.sharePercent}%
                 </span>
               </div>
-              <p className="mt-2 text-3xl font-black tracking-tight tabular-nums text-slate-950 sm:text-4xl">
-                {card.value}
-              </p>
-              <p className="mt-1.5 text-xs font-semibold text-slate-700">
-                {card.subtext}
+
+              <p className="mt-2 truncate font-mono text-xs font-medium text-zinc-700">
+                {card.metricText}
               </p>
             </>
           );
 
           if (interactive && onSelectFilter) {
             return (
-              <button
+              <motion.button
                 key={card.id}
                 type="button"
+                whileHover={{ y: -2 }}
+                transition={{ type: "spring", stiffness: 450, damping: 30 }}
                 aria-pressed={isSelected}
-                onClick={() =>
-                  onSelectFilter(isSelected ? "all" : card.id)
-                }
-                className={`group rounded-2xl border bg-white p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-                  isSelected ? card.activeRing : card.borderClass
-                }`}
+                onClick={() => onSelectFilter(isSelected ? "all" : card.id)}
+                className={cn(
+                  "rounded-xl border border-zinc-200/90 bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-zinc-300",
+                  isSelected && card.activeBorder,
+                )}
               >
-                {cardInner}
-              </button>
+                {inner}
+              </motion.button>
             );
           }
 
           return (
             <article
               key={card.id}
-              className={`rounded-2xl border bg-white p-4 shadow-sm ${card.borderClass}`}
+              className="rounded-xl border border-zinc-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
             >
-              {cardInner}
+              {inner}
             </article>
           );
         })}
+      </div>
+
+      {/* Tremor CategoryBar: Proportional Shelf Risk Distribution */}
+      <div className="rounded-xl border border-zinc-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-zinc-800">
+            Shelf Composition
+          </span>
+          <span className="text-zinc-600">
+            {onSelectFilter
+              ? "Click any card above to focus a risk bucket"
+              : "Live distribution across active SKUs"}
+          </span>
+        </div>
+
+        <div
+          className="mt-2.5 flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-100"
+          role="img"
+          aria-label={`Shelf composition: ${summary.expiringCount} expiring soon, ${summary.stockoutRiskCount} stockout risk, ${summary.deadStockCount} slow or excess, ${summary.healthyCount} healthy`}
+        >
+          {cards.map((segment) =>
+            segment.count > 0 ? (
+              <motion.div
+                key={segment.id}
+                initial={{ width: 0 }}
+                animate={{ width: `${(segment.count / total) * 100}%` }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
+                className={cn(
+                  "h-full first:rounded-l-full last:rounded-r-full",
+                  segment.barColor,
+                )}
+              />
+            ) : null,
+          )}
+        </div>
       </div>
     </section>
   );

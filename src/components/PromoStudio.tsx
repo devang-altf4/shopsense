@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Layers,
-  Megaphone,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -16,8 +15,10 @@ import type {
   ShopProfile,
   TriagedInventoryItem,
 } from "@/domain/types";
+import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
 import { PosterPreview } from "./PosterPreview";
+import { AnimatedNumber } from "./ui/AnimatedNumber";
 
 interface PromoStudioProps {
   shop: ShopProfile;
@@ -161,7 +162,7 @@ export function PromoStudio({
         Math.max(10, Math.min(25, primary.suggestedDiscountPercent || 15)),
       );
       setValidUntil(defaultValidUntilDate([primary, anchor]));
-      onNotify(`Smart combo created: "${primary.name}" + "${anchor.name}".`);
+      onNotify(`Smart combo paired: "${primary.name}" + "${anchor.name}".`);
     }
   }
 
@@ -195,7 +196,7 @@ export function PromoStudio({
         throw new Error(data.error || "Could not generate promotion.");
       }
       onCampaignGenerated(data.campaign as PromoCampaign);
-      onNotify("Your WhatsApp promo & countertop poster are ready!");
+      onNotify("Your WhatsApp promo & countertop poster are ready.");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not generate promotion.",
@@ -214,84 +215,86 @@ export function PromoStudio({
     <div className="space-y-6">
       <section
         aria-labelledby="promo-builder-heading"
-        className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+        className="rounded-xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
       >
-        <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-zinc-200/80 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div>
             <h2
               id="promo-builder-heading"
-              className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-950"
+              className="text-sm font-semibold text-zinc-950"
             >
-              <Megaphone
-                className="h-5 w-5 text-emerald-700"
-                aria-hidden="true"
-              />
-              AI Hyperlocal Promo Studio
+              Campaign Composer
             </h2>
-            <p className="mt-0.5 text-xs font-medium text-slate-600">
-              Pick 1 item for a flash deal, or 2–3 items for a combo pack — get
-              instant WhatsApp copy &amp; a printable shelf poster.
+            <p className="mt-0.5 text-xs text-zinc-600">
+              Choose 1–3 SKUs, set a margin-safe offer, and generate local
+              WhatsApp &amp; print assets.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleSmartBundlePair}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-slate-900 to-emerald-900 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-900 transition hover:bg-zinc-50"
           >
-            <Layers className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+            <Layers className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
             Auto-Pair Smart Combo
           </button>
         </div>
 
         <form
           onSubmit={handleGenerate}
-          className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12"
+          className="grid grid-cols-1 divide-y divide-zinc-200/80 lg:grid-cols-12 lg:divide-x lg:divide-y-0"
         >
-          {/* Left 7 cols: Item Cards */}
-          <div className="lg:col-span-7">
+          {/* Left 7 cols: Compact Selectable SKU List */}
+          <div className="p-4 sm:p-5 lg:col-span-7">
             <fieldset>
-              <legend className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                Step 1 &mdash; Pick Items ({selectedIds.length}/3 selected)
+              <legend className="text-xs font-semibold text-zinc-700">
+                1. Select Products ({selectedIds.length}/3)
               </legend>
-              <div className="mt-2.5 grid max-h-80 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+              <div className="mt-3 grid max-h-80 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
                 {promotableItems.map((item) => {
                   const checked = selectedIds.includes(item.id);
                   return (
                     <label
                       key={item.id}
-                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${
+                      className={cn(
+                        "flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 transition",
                         checked
-                          ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-600/20"
-                          : "border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-white"
-                      }`}
+                          ? "border-zinc-950 bg-zinc-50 ring-1 ring-zinc-950/10"
+                          : "border-zinc-200 bg-white hover:border-zinc-300",
+                      )}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleItemSelection(item.id)}
-                        className="mt-0.5 h-4 w-4 rounded border-slate-400 text-emerald-700"
+                        className="mt-0.5 h-4 w-4 rounded border-zinc-400 accent-zinc-950"
                       />
                       <span className="min-w-0 flex-1 text-xs">
-                        <span className="block font-extrabold text-slate-950">
+                        <span className="block font-semibold text-zinc-950">
                           {item.name}
                         </span>
-                        <span className="mt-0.5 block font-medium text-slate-600">
-                          {item.quantity} {item.unit} &bull; MRP{" "}
+                        <span className="mt-0.5 block font-mono text-[11px] text-zinc-600">
+                          {item.quantity} {item.unit} &middot;{" "}
                           {formatMoney(item.sellingPrice, shop.currencySymbol)}
                           {item.daysToExpiry !== null
-                            ? ` • ${item.daysToExpiry}d left`
+                            ? ` · ${item.daysToExpiry}d`
                             : ""}
                         </span>
-                        <span
-                          className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
-                            item.status === "expiring_soon"
-                              ? "bg-red-100 text-red-900"
-                              : item.status === "dead_stock"
-                                ? "bg-violet-100 text-violet-900"
-                                : "bg-slate-200 text-slate-800"
-                          }`}
-                        >
+                        <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-700">
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              item.status === "expiring_soon"
+                                ? "bg-red-600"
+                                : item.status === "dead_stock"
+                                  ? "bg-violet-600"
+                                  : item.status === "stockout_risk"
+                                    ? "bg-amber-500"
+                                    : "bg-emerald-600",
+                            )}
+                          />
                           {item.status.replace("_", " ")}
                         </span>
                       </span>
@@ -302,17 +305,17 @@ export function PromoStudio({
             </fieldset>
           </div>
 
-          {/* Right 5 cols: Controls & Live Profit Guardrail */}
-          <div className="space-y-4 lg:col-span-5">
+          {/* Right 5 cols: Offer Controls & Live Margin Guardrail */}
+          <div className="space-y-4 bg-zinc-50/40 p-4 sm:p-5 lg:col-span-5">
             <div>
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="promo-discount"
-                  className="text-xs font-extrabold uppercase tracking-wider text-slate-700"
+                  className="text-xs font-semibold text-zinc-700"
                 >
-                  Step 2 &mdash; Offer Discount
+                  2. Clearance Discount
                 </label>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-black text-emerald-950">
+                <span className="font-mono text-xs font-bold text-zinc-950">
                   {discountPercent}% OFF
                 </span>
               </div>
@@ -324,22 +327,22 @@ export function PromoStudio({
                 step={5}
                 value={discountPercent}
                 onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                className="mt-2.5 w-full accent-emerald-700"
+                className="mt-2 w-full accent-zinc-950"
               />
-              <div className="mt-1 flex justify-between text-[11px] font-semibold text-slate-600">
+              <div className="mt-1 flex justify-between font-mono text-[11px] text-zinc-600">
                 <span>5%</span>
-                <span>Zero-loss max: {guardrail.maxZeroLossDiscountPercent}%</span>
+                <span>Break-even: {guardrail.maxZeroLossDiscountPercent}%</span>
                 <span>60%</span>
               </div>
             </div>
 
-            {/* Language Pill Selector */}
+            {/* Segmented Language Control */}
             <div>
-              <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                WhatsApp Language
+              <span className="block text-xs font-semibold text-zinc-700">
+                Channel Language
               </span>
               <div
-                className="mt-1.5 grid grid-cols-3 gap-2"
+                className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-zinc-200/70 p-1"
                 role="group"
                 aria-label="Select promotion language"
               >
@@ -349,11 +352,12 @@ export function PromoStudio({
                     type="button"
                     aria-pressed={language === lang.key}
                     onClick={() => setLanguage(lang.key)}
-                    className={`rounded-xl py-2 text-xs font-extrabold transition ${
+                    className={cn(
+                      "rounded-md py-1.5 text-xs font-semibold transition",
                       language === lang.key
-                        ? "bg-slate-950 text-white shadow-xs"
-                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    }`}
+                        ? "bg-white text-zinc-950 shadow-2xs"
+                        : "text-zinc-700 hover:text-zinc-950",
+                    )}
                   >
                     {lang.label}
                   </button>
@@ -365,7 +369,7 @@ export function PromoStudio({
               <div>
                 <label
                   htmlFor="promo-valid-until"
-                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                  className="block text-xs font-medium text-zinc-700"
                 >
                   Valid Until
                 </label>
@@ -375,13 +379,13 @@ export function PromoStudio({
                   required
                   value={validUntil}
                   onChange={(e) => setValidUntil(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-mono text-xs text-zinc-950"
                 />
               </div>
               <div>
                 <label
                   htmlFor="promo-hook"
-                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                  className="block text-xs font-medium text-zinc-700"
                 >
                   Local Perk (Optional)
                 </label>
@@ -391,84 +395,91 @@ export function PromoStudio({
                   maxLength={160}
                   value={customHook}
                   onChange={(e) => setCustomHook(e.target.value)}
-                  placeholder="Free 1km home drop"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  placeholder="Free 1km delivery"
+                  className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-950"
                 />
               </div>
             </div>
 
-            {/* Live Margin Guardrail Gauge */}
+            {/* Live Margin Guardrail Card */}
             <div
-              className={`rounded-2xl border p-4 text-xs ${
+              className={cn(
+                "rounded-xl border bg-white p-3.5 text-xs",
                 guardrail.breachesCostFloor
-                  ? "border-red-300 bg-red-50 text-red-950"
+                  ? "border-red-300"
                   : guardrail.breachesMinMarginFloor
-                    ? "border-amber-300 bg-amber-50 text-amber-950"
-                    : "border-emerald-300 bg-emerald-50 text-emerald-950"
-              }`}
+                    ? "border-amber-300"
+                    : "border-emerald-300",
+              )}
             >
-              <div className="flex items-center justify-between gap-2 font-extrabold">
-                <span className="flex items-center gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 font-semibold text-zinc-900">
                   {guardrail.breachesCostFloor ? (
                     <AlertTriangle
-                      className="h-4 w-4 text-red-700"
+                      className="h-3.5 w-3.5 text-red-700"
                       aria-hidden="true"
                     />
                   ) : guardrail.breachesMinMarginFloor ? (
                     <ShieldCheck
-                      className="h-4 w-4 text-amber-700"
+                      className="h-3.5 w-3.5 text-amber-700"
                       aria-hidden="true"
                     />
                   ) : (
                     <CheckCircle2
-                      className="h-4 w-4 text-emerald-700"
+                      className="h-3.5 w-3.5 text-emerald-700"
                       aria-hidden="true"
                     />
                   )}
                   Margin Guardrail Check
                 </span>
-                <span className="tabular-nums">
-                  {formatMoney(combinedPrice, shop.currencySymbol)} &rarr;{" "}
-                  <strong className="text-sm">
-                    {formatMoney(guardrail.discountedPrice, shop.currencySymbol)}
-                  </strong>
+                <span className="font-mono text-zinc-600">
+                  <span className="line-through">
+                    {formatMoney(combinedPrice, shop.currencySymbol)}
+                  </span>{" "}
+                  &rarr;{" "}
+                  <AnimatedNumber
+                    value={guardrail.discountedPrice}
+                    prefix={shop.currencySymbol}
+                    className="text-sm font-bold text-zinc-950"
+                  />
                 </span>
               </div>
 
               <div
                 aria-hidden="true"
-                className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80"
+                className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100"
               >
                 <div
                   style={{ width: `${marginBarWidth}%` }}
-                  className={`h-full rounded-full transition-all duration-300 ${
+                  className={cn(
+                    "h-full rounded-full transition-all duration-300",
                     guardrail.breachesCostFloor
                       ? "bg-red-600"
                       : guardrail.breachesMinMarginFloor
                         ? "bg-amber-500"
-                        : "bg-emerald-600"
-                  }`}
+                        : "bg-emerald-600",
+                  )}
                 />
               </div>
 
-              <p className="mt-2 font-semibold">
-                Profit/unit:{" "}
-                <strong>
+              <p className="mt-2 text-[11px] text-zinc-700">
+                Unit profit{" "}
+                <strong className="font-mono text-zinc-950">
                   {formatMoney(guardrail.profitPerUnit, shop.currencySymbol)}
                 </strong>{" "}
                 ({guardrail.effectiveMarginPercent}% margin).{" "}
                 {guardrail.breachesCostFloor
-                  ? "Below cost — use only for same-day cash recovery."
+                  ? "Below unit cost — use for same-day cash recovery."
                   : guardrail.breachesMinMarginFloor
-                    ? "Below preferred floor, still profit-positive."
-                    : "Healthy profit margin protected."}
+                    ? "Below floor, still profitable."
+                    : "Healthy margin protected."}
               </p>
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-900"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-900"
               >
                 {error}
               </div>
@@ -477,12 +488,15 @@ export function PromoStudio({
             <button
               type="submit"
               disabled={generating || selectedItems.length === 0}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:from-emerald-800 hover:to-teal-800 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-55"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <Sparkles
+                className="h-3.5 w-3.5 text-emerald-400"
+                aria-hidden="true"
+              />
               {generating
-                ? "Crafting WhatsApp & Poster..."
-                : `Generate ${selectedItems.length > 1 ? "Combo Pack" : "Flash"} Promo`}
+                ? "Generating Promo & Poster..."
+                : `Generate ${selectedItems.length > 1 ? "Combo" : "Flash"} Promo`}
             </button>
           </div>
         </form>
