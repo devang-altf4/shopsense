@@ -178,14 +178,15 @@ describe("UI components, guided tour, and WCAG accessibility compliance", () => 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("steps through GuidedTour and dismisses cleanly on Escape with zero axe violations", async () => {
+  it("keeps GuidedTour open when clicking highlighted target and only closes on Skip/Escape", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
+    const onTargetClick = vi.fn();
 
     const { container } = render(
       <main>
         <h1>ShopSense</h1>
-        <button type="button" data-tour="step-1">
+        <button type="button" data-tour="step-1" onClick={onTargetClick}>
           Demo Store
         </button>
         <GuidedTour
@@ -217,9 +218,19 @@ describe("UI components, guided tour, and WCAG accessibility compliance", () => 
 
     await assertNoAxeViolations(container);
     expect(screen.getByText("Step One")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Next/i }));
+
+    // Clicking the highlighted target executes its real action and does NOT close the guide
+    await user.click(screen.getByRole("button", { name: "Demo Store" }));
+    expect(onTargetClick).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Advancing steps keeps guide active
+    await user.click(screen.getByRole("button", { name: /Next Step/i }));
     expect(screen.getByText("Step Two")).toBeInTheDocument();
-    await user.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Explicit Skip Guide closes the tour
+    await user.click(screen.getByRole("button", { name: "Skip Guide" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

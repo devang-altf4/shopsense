@@ -57,7 +57,7 @@ export function GuidedTour({
   const currentStep = steps[stepIndex];
 
   const measureTarget = useCallback(() => {
-    if (!open || !currentStep) return;
+    if (!open || !currentStep || typeof window === "undefined") return;
     setViewport({
       width: window.innerWidth,
       height: window.innerHeight,
@@ -91,21 +91,40 @@ export function GuidedTour({
   useEffect(() => {
     if (!open || !currentStep) return;
 
+    let innerMeasureTimer: number | undefined;
+    let interactionTimer: number | undefined;
+
     const scrollTimer = window.setTimeout(() => {
       const el = findFirstVisibleTarget(currentStep.targetSelector);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      window.setTimeout(measureTarget, 220);
+      innerMeasureTimer = window.setTimeout(measureTarget, 220);
     }, 120);
+
+    // Re-measure smoothly when user clicks/interacts with the highlighted UI element
+    const handleDomInteraction = () => {
+      if (interactionTimer !== undefined) {
+        window.clearTimeout(interactionTimer);
+      }
+      interactionTimer = window.setTimeout(measureTarget, 150);
+    };
 
     window.addEventListener("resize", measureTarget);
     window.addEventListener("scroll", measureTarget, true);
+    window.addEventListener("click", handleDomInteraction, true);
 
     return () => {
       window.clearTimeout(scrollTimer);
+      if (innerMeasureTimer !== undefined) {
+        window.clearTimeout(innerMeasureTimer);
+      }
+      if (interactionTimer !== undefined) {
+        window.clearTimeout(interactionTimer);
+      }
       window.removeEventListener("resize", measureTarget);
       window.removeEventListener("scroll", measureTarget, true);
+      window.removeEventListener("click", handleDomInteraction, true);
     };
   }, [open, currentStep, measureTarget]);
 
@@ -129,28 +148,40 @@ export function GuidedTour({
   const isLast = stepIndex === steps.length - 1;
   const pad = 8;
 
+  // Spotlight cutout bounds clamped cleanly inside viewport
+  const cutTop = rect ? Math.max(0, rect.top - pad) : 0;
+  const cutLeft = rect ? Math.max(0, rect.left - pad) : 0;
+  const cutWidth = rect
+    ? Math.min(viewport.width - cutLeft, rect.width + pad * 2)
+    : 0;
+  const cutHeight = rect
+    ? Math.min(viewport.height - cutTop, rect.height + pad * 2)
+    : 0;
+  const cutBottom = cutTop + cutHeight;
+  const cutRight = cutLeft + cutWidth;
+
   const cardWidth = Math.min(396, viewport.width - 24);
-  const estimatedCardHeight = 290;
+  const estimatedCardHeight = 296;
   let cardTop = Math.max(72, (viewport.height - estimatedCardHeight) / 2);
   let cardLeft = Math.max(12, (viewport.width - cardWidth) / 2);
   let cardPlacement: "below" | "above" | "center" = "center";
 
   if (rect) {
-    const spaceBelow = viewport.height - (rect.top + rect.height);
-    const spaceAbove = rect.top;
+    const spaceBelow = viewport.height - cutBottom;
+    const spaceAbove = cutTop;
 
-    if (spaceBelow >= estimatedCardHeight + 28) {
+    if (spaceBelow >= estimatedCardHeight + 24) {
       cardPlacement = "below";
-      cardTop = rect.top + rect.height + 24;
-    } else if (spaceAbove >= estimatedCardHeight + 28) {
+      cardTop = cutBottom + 20;
+    } else if (spaceAbove >= estimatedCardHeight + 24) {
       cardPlacement = "above";
-      cardTop = Math.max(14, rect.top - estimatedCardHeight - 24);
+      cardTop = Math.max(14, cutTop - estimatedCardHeight - 20);
     } else {
       cardPlacement = "below";
       cardTop = Math.max(14, viewport.height - estimatedCardHeight - 16);
     }
 
-    const idealLeft = rect.left + rect.width / 2 - cardWidth / 2;
+    const idealLeft = cutLeft + cutWidth / 2 - cardWidth / 2;
     cardLeft = Math.min(
       Math.max(12, idealLeft),
       viewport.width - cardWidth - 12,
@@ -158,14 +189,14 @@ export function GuidedTour({
   }
 
   const pointerLeft = rect
-    ? Math.min(viewport.width - 76, Math.max(24, rect.left + rect.width - 22))
+    ? Math.min(viewport.width - 76, Math.max(24, cutRight - 14))
     : viewport.width / 2;
   const pointerTop = rect
-    ? Math.min(viewport.height - 64, Math.max(24, rect.top + rect.height - 14))
+    ? Math.min(viewport.height - 64, Math.max(24, cutBottom - 6))
     : viewport.height / 2;
 
   const targetCenterX = rect
-    ? rect.left + rect.width / 2
+    ? cutLeft + cutWidth / 2
     : cardLeft + cardWidth / 2;
   const arrowStartX = Math.min(
     cardLeft + cardWidth - 28,
@@ -176,8 +207,8 @@ export function GuidedTour({
   const arrowEndX = Math.min(viewport.width - 20, Math.max(20, targetCenterX));
   const arrowEndY = rect
     ? cardPlacement === "below"
-      ? Math.min(cardTop - 6, rect.top + rect.height + pad + 4)
-      : Math.max(cardTop + estimatedCardHeight + 6, rect.top - pad - 4)
+      ? Math.min(cardTop - 6, cutBottom + 4)
+      : Math.max(cardTop + estimatedCardHeight + 6, cutTop - 4)
     : arrowStartY;
 
   const showConnectorArrow =
@@ -186,31 +217,66 @@ export function GuidedTour({
     Math.abs(arrowEndY - arrowStartY) <= 180;
 
   return (
-    <div className="no-print fixed inset-0 z-50" role="presentation">
-      {!rect && (
+    <div
+      className="no-print pointer-events-none fixed inset-0 z-50"
+      role="presentation"
+    >
+      {/* Non-dismissing 4-quadrant dimmed frame: leaves spotlight target 100% live & clickable! */}
+      {!rect ? (
         <div
-          className="fixed inset-0 bg-black/55 backdrop-blur-xs"
-          onClick={onClose}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 bg-black/50 backdrop-blur-[1px]"
         />
-      )}
-
-      {rect && (
+      ) : (
         <>
-          {/* Spotlight Cutout Frame */}
+          {/* Top dim bar */}
           <div
             aria-hidden="true"
-            onClick={onClose}
+            style={{ top: 0, left: 0, right: 0, height: cutTop }}
+            className="pointer-events-auto fixed bg-black/52 transition-all duration-300"
+          />
+          {/* Bottom dim bar */}
+          <div
+            aria-hidden="true"
+            style={{ top: cutBottom, left: 0, right: 0, bottom: 0 }}
+            className="pointer-events-auto fixed bg-black/52 transition-all duration-300"
+          />
+          {/* Left dim bar */}
+          <div
+            aria-hidden="true"
             style={{
-              top: Math.max(4, rect.top - pad),
-              left: Math.max(4, rect.left - pad),
-              width: Math.min(viewport.width - 8, rect.width + pad * 2),
-              height: Math.min(viewport.height - 8, rect.height + pad * 2),
-              boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.58)",
+              top: cutTop,
+              left: 0,
+              width: cutLeft,
+              height: cutHeight,
             }}
-            className="fixed rounded-[28px] ring-[3px] ring-[#0071E3] transition-all duration-300"
+            className="pointer-events-auto fixed bg-black/52 transition-all duration-300"
+          />
+          {/* Right dim bar */}
+          <div
+            aria-hidden="true"
+            style={{
+              top: cutTop,
+              left: cutRight,
+              right: 0,
+              height: cutHeight,
+            }}
+            className="pointer-events-auto fixed bg-black/52 transition-all duration-300"
           />
 
-          {/* Dynamic Dashed Guide Arrow pointing directly at the highlighted element */}
+          {/* Spotlight Highlight Ring (pointer-events-none so clicks go straight through!) */}
+          <div
+            aria-hidden="true"
+            style={{
+              top: cutTop,
+              left: cutLeft,
+              width: cutWidth,
+              height: cutHeight,
+            }}
+            className="pointer-events-none fixed rounded-[28px] ring-[3px] ring-[#0071E3] transition-all duration-300"
+          />
+
+          {/* Dynamic Dashed Guide Arrow */}
           {showConnectorArrow && (
             <svg
               aria-hidden="true"
@@ -278,17 +344,17 @@ export function GuidedTour({
         </>
       )}
 
-      {/* Apple Space-Black Frosted Walkthrough Card */}
+      {/* Interactive Apple Space-Black Walkthrough Card (pointer-events-auto) */}
       <div
         role="dialog"
-        aria-modal="true"
+        aria-modal="false"
         aria-labelledby="guided-tour-title"
         style={{
           top: cardTop,
           left: cardLeft,
           width: cardWidth,
         }}
-        className="fixed z-50 rounded-3xl border border-white/15 bg-[#1D1D1F]/95 p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300"
+        className="pointer-events-auto fixed z-50 rounded-3xl border border-white/15 bg-[#1D1D1F]/95 p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -321,19 +387,17 @@ export function GuidedTour({
           {currentStep.description}
         </p>
 
-        {/* Actionable Callout */}
         <div className="mt-3 flex items-start gap-2 rounded-2xl bg-white/10 px-3 py-2.5 text-xs text-[#F5F5F7]">
           <MousePointerClick
             className="mt-0.5 h-4 w-4 shrink-0 text-[#2997FF]"
             aria-hidden="true"
           />
           <span>
-            <strong className="font-semibold text-white">Try it: </strong>
+            <strong className="font-semibold text-white">Try it live: </strong>
             {currentStep.tryHint}
           </span>
         </div>
 
-        {/* Clickable step bar + Navigation buttons */}
         <div className="mt-4 space-y-3 border-t border-white/10 pt-3.5">
           <div
             className="flex items-center gap-1"
@@ -358,16 +422,17 @@ export function GuidedTour({
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            {stepIndex > 0 ? (
-              <button
-                type="button"
-                onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1 rounded-full bg-white/12 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                Back
-              </button>
-            ) : (
+            <div className="flex items-center gap-1.5">
+              {stepIndex > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                  className="inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Back
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onClose}
@@ -375,7 +440,7 @@ export function GuidedTour({
               >
                 Skip Guide
               </button>
-            )}
+            </div>
 
             <button
               type="button"
