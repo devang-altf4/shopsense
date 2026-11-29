@@ -1,5 +1,9 @@
 # ShopSense — AI-Powered Inventory & Hyperlocal Promo Assistant
 
+**Live App:** https://shopsense-dusky.vercel.app
+
+https://github.com/user-attachments/assets/aa7f3cd9-0c19-465e-ae97-0df06cd983d3
+
 **ShopSense** helps independent local businesses—neighborhood grocery stores, bakeries, pharmacies, and boutiques—turn messy daily stock records (paper registers, WhatsApp notes, or basic CSV spreadsheets) into **automated stock triage** and **ready-to-share hyperlocal promotions** (WhatsApp broadcasts, WhatsApp status captions, and printable A4/countertop in-store display posters).
 
 ## Problem Statement Alignment
