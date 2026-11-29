@@ -32,7 +32,8 @@ src/
 
 ## Security & Accessibility Highlights
 
-- **Server-only secrets:** `GEMINI_API_KEY` and `MONGODB_URI` are read exclusively on the server (`.env.local` gitignored; `.env.example` documents required variables).
+- **Server-only secrets:** `GEMINI_API_KEY`, `MONGODB_URI`, and optional backup `GROQ_API_KEY` are read exclusively on the server (`.env.local` gitignored; `.env.example` documents required variables).
+- **Resilient AI Failover:** Uses **Google Gemini** (`@google/genai`) as the primary multimodal & structured promo engine with automatic failover to **Groq** (`GROQ_API_KEY` + `GROQ_MODEL`) on transient upstream errors.
 - **Strict input validation & NoSQL safety:** Every request body and `x-shop-id` workspace header is validated via Zod / strict regex allowlists.
 - **CSV Formula Injection Protection:** Leading `=`, `+`, `-`, `@`, tab, and carriage-return characters are neutralized on both import and export.
 - **HTTP Security Headers:** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy` configured in `next.config.ts`.
