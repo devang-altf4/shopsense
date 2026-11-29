@@ -19,7 +19,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const { shop } = await getOrInitializeShopWorkspace(resolved.shopId);
     return NextResponse.json({ shop });
   } catch {
-    return jsonError("Unable to load shop profile from database.", 500);
+    return jsonError("Unable to load store profile right now.", 500);
   }
 }
 

@@ -3,7 +3,7 @@ import type { InventoryItem, PromoCampaign, ShopProfile } from "@/domain/types";
 
 interface GlobalMongoCache {
   clientPromise?: Promise<MongoClient>;
-  indexesEnsured?: boolean;
+  indexesStarted?: boolean;
 }
 
 const globalForMongo = globalThis as typeof globalThis & {
@@ -32,43 +32,48 @@ async function getClient(): Promise<MongoClient> {
   if (!globalForMongo.__shopsenseMongo.clientPromise) {
     const client = new MongoClient(getMongoUri(), {
       maxPoolSize: 10,
-      serverSelectionTimeoutMS: 8_000,
-      connectTimeoutMS: 8_000,
+      minPoolSize: 1,
+      serverSelectionTimeoutMS: 6_000,
+      connectTimeoutMS: 6_000,
     });
-    globalForMongo.__shopsenseMongo.clientPromise = client.connect().catch((err) => {
-      // Clear rejected promise so subsequent requests can retry cleanly
-      if (globalForMongo.__shopsenseMongo) {
-        globalForMongo.__shopsenseMongo.clientPromise = undefined;
-      }
-      throw err;
-    });
+    globalForMongo.__shopsenseMongo.clientPromise = client
+      .connect()
+      .catch((err) => {
+        if (globalForMongo.__shopsenseMongo) {
+          globalForMongo.__shopsenseMongo.clientPromise = undefined;
+        }
+        throw err;
+      });
   }
 
   return globalForMongo.__shopsenseMongo.clientPromise;
 }
 
+function ensureIndexesInBackground(db: Db): void {
+  if (globalForMongo.__shopsenseMongo?.indexesStarted) return;
+  if (globalForMongo.__shopsenseMongo) {
+    globalForMongo.__shopsenseMongo.indexesStarted = true;
+  }
+  void Promise.allSettled([
+    db
+      .collection<ShopProfile>("shops")
+      .createIndex({ shopId: 1 }, { unique: true }),
+    db
+      .collection<InventoryItem>("inventory")
+      .createIndex({ shopId: 1, id: 1 }, { unique: true }),
+    db
+      .collection<InventoryItem>("inventory")
+      .createIndex({ shopId: 1, expiryDate: 1 }),
+    db
+      .collection<PromoCampaign>("campaigns")
+      .createIndex({ shopId: 1, createdAt: -1 }),
+  ]);
+}
+
 export async function getDatabase(): Promise<Db> {
   const client = await getClient();
   const db = client.db(getDbName());
-
-  if (!globalForMongo.__shopsenseMongo?.indexesEnsured) {
-    await Promise.all([
-      db.collection<ShopProfile>("shops").createIndex({ shopId: 1 }, { unique: true }),
-      db
-        .collection<InventoryItem>("inventory")
-        .createIndex({ shopId: 1, id: 1 }, { unique: true }),
-      db
-        .collection<InventoryItem>("inventory")
-        .createIndex({ shopId: 1, expiryDate: 1 }),
-      db
-        .collection<PromoCampaign>("campaigns")
-        .createIndex({ shopId: 1, createdAt: -1 }),
-    ]);
-    if (globalForMongo.__shopsenseMongo) {
-      globalForMongo.__shopsenseMongo.indexesEnsured = true;
-    }
-  }
-
+  ensureIndexesInBackground(db);
   return db;
 }
 
@@ -77,12 +82,16 @@ export async function getShopsCollection(): Promise<Collection<ShopProfile>> {
   return db.collection<ShopProfile>("shops");
 }
 
-export async function getInventoryCollection(): Promise<Collection<InventoryItem>> {
+export async function getInventoryCollection(): Promise<
+  Collection<InventoryItem>
+> {
   const db = await getDatabase();
   return db.collection<InventoryItem>("inventory");
 }
 
-export async function getCampaignsCollection(): Promise<Collection<PromoCampaign>> {
+export async function getCampaignsCollection(): Promise<
+  Collection<PromoCampaign>
+> {
   const db = await getDatabase();
   return db.collection<PromoCampaign>("campaigns");
 }

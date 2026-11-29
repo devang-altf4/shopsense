@@ -38,6 +38,12 @@ function defaultValidUntilDate(selectedItems: TriagedInventoryItem[]): string {
   return fallback.toISOString().slice(0, 10);
 }
 
+const LANGUAGES: Array<{ key: PromoLanguage; label: string }> = [
+  { key: "english", label: "English" },
+  { key: "hinglish", label: "Hinglish" },
+  { key: "hindi", label: "Hindi" },
+];
+
 export function PromoStudio({
   shop,
   items,
@@ -68,9 +74,7 @@ export function PromoStudio({
   const [language, setLanguage] = useState<PromoLanguage>(shop.defaultLanguage);
   const [discountPercent, setDiscountPercent] = useState<number>(20);
   const [validUntil, setValidUntil] = useState<string>(() =>
-    defaultValidUntilDate(
-      promotableItems[0] ? [promotableItems[0]] : [],
-    ),
+    defaultValidUntilDate(promotableItems[0] ? [promotableItems[0]] : []),
   );
   const [customHook, setCustomHook] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -129,7 +133,7 @@ export function PromoStudio({
         return prev.length > 1 ? prev.filter((itemId) => itemId !== id) : prev;
       }
       if (prev.length >= 3) {
-        onNotify("Select up to 3 items per combo bundle.");
+        onNotify("Pick up to 3 items per combo pack.");
         return prev;
       }
       const next = [...prev, id];
@@ -147,7 +151,8 @@ export function PromoStudio({
       items.find(
         (i) =>
           i.id !== primary?.id &&
-          (i.status === "healthy" || i.avgDailySales >= shop.thresholds.fastMoverMinDailySales),
+          (i.status === "healthy" ||
+            i.avgDailySales >= shop.thresholds.fastMoverMinDailySales),
       ) ?? items.find((i) => i.id !== primary?.id);
 
     if (primary && anchor) {
@@ -156,14 +161,14 @@ export function PromoStudio({
         Math.max(10, Math.min(25, primary.suggestedDiscountPercent || 15)),
       );
       setValidUntil(defaultValidUntilDate([primary, anchor]));
-      onNotify(`Paired "${primary.name}" with popular anchor "${anchor.name}".`);
+      onNotify(`Smart combo created: "${primary.name}" + "${anchor.name}".`);
     }
   }
 
   async function handleGenerate(event: React.FormEvent) {
     event.preventDefault();
     if (selectedItems.length === 0) {
-      setError("Select at least one inventory item to promote.");
+      setError("Pick at least one item to create a promotion.");
       return;
     }
 
@@ -187,10 +192,10 @@ export function PromoStudio({
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || "Failed to generate promo campaign.");
+        throw new Error(data.error || "Could not generate promotion.");
       }
       onCampaignGenerated(data.campaign as PromoCampaign);
-      onNotify("AI hyperlocal promotion generated and saved.");
+      onNotify("Your WhatsApp promo & countertop poster are ready!");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not generate promotion.",
@@ -200,57 +205,65 @@ export function PromoStudio({
     }
   }
 
+  const marginBarWidth = Math.max(
+    8,
+    Math.min(100, Math.round(guardrail.effectiveMarginPercent * 2.2)),
+  );
+
   return (
     <div className="space-y-6">
       <section
         aria-labelledby="promo-builder-heading"
-        className="rounded-xl border border-slate-300 bg-white p-5 shadow-xs"
+        className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2
               id="promo-builder-heading"
-              className="flex items-center gap-2 text-lg font-extrabold text-slate-900"
+              className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-950"
             >
               <Megaphone
                 className="h-5 w-5 text-emerald-700"
                 aria-hidden="true"
               />
-              AI Hyperlocal Promo &amp; Bundle Studio
+              AI Hyperlocal Promo Studio
             </h2>
             <p className="mt-0.5 text-xs font-medium text-slate-600">
-              Select 1 near-expiry/excess item (or 2–3 items for a neighborhood
-              combo) to generate ready-to-share WhatsApp &amp; countertop poster assets.
+              Pick 1 item for a flash deal, or 2–3 items for a combo pack — get
+              instant WhatsApp copy &amp; a printable shelf poster.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleSmartBundlePair}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-slate-900 to-emerald-900 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:opacity-95"
           >
-            <Layers className="h-4 w-4" aria-hidden="true" />
-            Auto-Pair Smart Bundle
+            <Layers className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+            Auto-Pair Smart Combo
           </button>
         </div>
 
-        <form onSubmit={handleGenerate} className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left 7 cols: Item selector */}
+        <form
+          onSubmit={handleGenerate}
+          className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12"
+        >
+          {/* Left 7 cols: Item Cards */}
           <div className="lg:col-span-7">
             <fieldset>
-              <legend className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                1. Pick Inventory to Promote (1 to 3 SKUs)
+              <legend className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                Step 1 &mdash; Pick Items ({selectedIds.length}/3 selected)
               </legend>
-              <div className="mt-2 grid max-h-72 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+              <div className="mt-2.5 grid max-h-80 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
                 {promotableItems.map((item) => {
                   const checked = selectedIds.includes(item.id);
                   return (
                     <label
                       key={item.id}
-                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition ${
+                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${
                         checked
-                          ? "border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700"
-                          : "border-slate-300 bg-white hover:bg-slate-50"
+                          ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-600/20"
+                          : "border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-white"
                       }`}
                     >
                       <input
@@ -260,17 +273,25 @@ export function PromoStudio({
                         className="mt-0.5 h-4 w-4 rounded border-slate-400 text-emerald-700"
                       />
                       <span className="min-w-0 flex-1 text-xs">
-                        <span className="block font-bold text-slate-900">
+                        <span className="block font-extrabold text-slate-950">
                           {item.name}
                         </span>
-                        <span className="mt-0.5 block text-slate-600">
+                        <span className="mt-0.5 block font-medium text-slate-600">
                           {item.quantity} {item.unit} &bull; MRP{" "}
                           {formatMoney(item.sellingPrice, shop.currencySymbol)}
                           {item.daysToExpiry !== null
-                            ? ` • ${item.daysToExpiry}d expiry`
+                            ? ` • ${item.daysToExpiry}d left`
                             : ""}
                         </span>
-                        <span className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold uppercase text-slate-700">
+                        <span
+                          className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                            item.status === "expiring_soon"
+                              ? "bg-red-100 text-red-900"
+                              : item.status === "dead_stock"
+                                ? "bg-violet-100 text-violet-900"
+                                : "bg-slate-200 text-slate-800"
+                          }`}
+                        >
                           {item.status.replace("_", " ")}
                         </span>
                       </span>
@@ -281,50 +302,62 @@ export function PromoStudio({
             </fieldset>
           </div>
 
-          {/* Right 5 cols: Controls + live Margin Guardrail */}
+          {/* Right 5 cols: Controls & Live Profit Guardrail */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
+            <div>
+              <div className="flex items-center justify-between">
                 <label
                   htmlFor="promo-discount"
-                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                  className="text-xs font-extrabold uppercase tracking-wider text-slate-700"
                 >
-                  Discount: {discountPercent}% OFF
+                  Step 2 &mdash; Offer Discount
                 </label>
-                <input
-                  id="promo-discount"
-                  type="range"
-                  min={5}
-                  max={60}
-                  step={5}
-                  value={discountPercent}
-                  onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                  className="mt-2 w-full accent-emerald-700"
-                />
-                <div className="flex justify-between text-[11px] font-semibold text-slate-600">
-                  <span>5%</span>
-                  <span>Zero-loss max: {guardrail.maxZeroLossDiscountPercent}%</span>
-                  <span>60%</span>
-                </div>
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-black text-emerald-950">
+                  {discountPercent}% OFF
+                </span>
               </div>
+              <input
+                id="promo-discount"
+                type="range"
+                min={5}
+                max={60}
+                step={5}
+                value={discountPercent}
+                onChange={(e) => setDiscountPercent(Number(e.target.value))}
+                className="mt-2.5 w-full accent-emerald-700"
+              />
+              <div className="mt-1 flex justify-between text-[11px] font-semibold text-slate-600">
+                <span>5%</span>
+                <span>Zero-loss max: {guardrail.maxZeroLossDiscountPercent}%</span>
+                <span>60%</span>
+              </div>
+            </div>
 
-              <div>
-                <label
-                  htmlFor="promo-language"
-                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-                >
-                  Channel Language
-                </label>
-                <select
-                  id="promo-language"
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value as PromoLanguage)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-                >
-                  <option value="english">English</option>
-                  <option value="hinglish">Hinglish (WhatsApp-ready)</option>
-                  <option value="hindi">Hindi (Devanagari)</option>
-                </select>
+            {/* Language Pill Selector */}
+            <div>
+              <span className="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                WhatsApp Language
+              </span>
+              <div
+                className="mt-1.5 grid grid-cols-3 gap-2"
+                role="group"
+                aria-label="Select promotion language"
+              >
+                {LANGUAGES.map((lang) => (
+                  <button
+                    key={lang.key}
+                    type="button"
+                    aria-pressed={language === lang.key}
+                    onClick={() => setLanguage(lang.key)}
+                    className={`rounded-xl py-2 text-xs font-extrabold transition ${
+                      language === lang.key
+                        ? "bg-slate-950 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -334,7 +367,7 @@ export function PromoStudio({
                   htmlFor="promo-valid-until"
                   className="block text-xs font-bold uppercase tracking-wide text-slate-700"
                 >
-                  Offer Valid Until
+                  Valid Until
                 </label>
                 <input
                   id="promo-valid-until"
@@ -342,7 +375,7 @@ export function PromoStudio({
                   required
                   value={validUntil}
                   onChange={(e) => setValidUntil(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                 />
               </div>
               <div>
@@ -350,7 +383,7 @@ export function PromoStudio({
                   htmlFor="promo-hook"
                   className="block text-xs font-bold uppercase tracking-wide text-slate-700"
                 >
-                  Optional Local Hook
+                  Local Perk (Optional)
                 </label>
                 <input
                   id="promo-hook"
@@ -358,15 +391,15 @@ export function PromoStudio({
                   maxLength={160}
                   value={customHook}
                   onChange={(e) => setCustomHook(e.target.value)}
-                  placeholder="e.g., Free home drop within 1km"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  placeholder="Free 1km home drop"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
                 />
               </div>
             </div>
 
-            {/* Live Margin Guardrail Card */}
+            {/* Live Margin Guardrail Gauge */}
             <div
-              className={`rounded-xl border p-3.5 text-xs ${
+              className={`rounded-2xl border p-4 text-xs ${
                 guardrail.breachesCostFloor
                   ? "border-red-300 bg-red-50 text-red-950"
                   : guardrail.breachesMinMarginFloor
@@ -374,43 +407,68 @@ export function PromoStudio({
                     : "border-emerald-300 bg-emerald-50 text-emerald-950"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 font-bold">
+              <div className="flex items-center justify-between gap-2 font-extrabold">
                 <span className="flex items-center gap-1.5">
                   {guardrail.breachesCostFloor ? (
-                    <AlertTriangle className="h-4 w-4 text-red-700" aria-hidden="true" />
+                    <AlertTriangle
+                      className="h-4 w-4 text-red-700"
+                      aria-hidden="true"
+                    />
                   ) : guardrail.breachesMinMarginFloor ? (
-                    <ShieldCheck className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                    <ShieldCheck
+                      className="h-4 w-4 text-amber-700"
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                    <CheckCircle2
+                      className="h-4 w-4 text-emerald-700"
+                      aria-hidden="true"
+                    />
                   )}
                   Margin Guardrail Check
                 </span>
-                <span>
+                <span className="tabular-nums">
                   {formatMoney(combinedPrice, shop.currencySymbol)} &rarr;{" "}
-                  <strong>
+                  <strong className="text-sm">
                     {formatMoney(guardrail.discountedPrice, shop.currencySymbol)}
                   </strong>
                 </span>
               </div>
-              <p className="mt-1.5 font-medium">
-                Net unit profit:{" "}
+
+              <div
+                aria-hidden="true"
+                className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80"
+              >
+                <div
+                  style={{ width: `${marginBarWidth}%` }}
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    guardrail.breachesCostFloor
+                      ? "bg-red-600"
+                      : guardrail.breachesMinMarginFloor
+                        ? "bg-amber-500"
+                        : "bg-emerald-600"
+                  }`}
+                />
+              </div>
+
+              <p className="mt-2 font-semibold">
+                Profit/unit:{" "}
                 <strong>
                   {formatMoney(guardrail.profitPerUnit, shop.currencySymbol)}
                 </strong>{" "}
-                ({guardrail.effectiveMarginPercent}% margin vs.{" "}
-                {shop.thresholds.minMarginFloorPercent}% floor).{" "}
+                ({guardrail.effectiveMarginPercent}% margin).{" "}
                 {guardrail.breachesCostFloor
-                  ? "Below cost — use only for urgent same-day expiry cash recovery."
+                  ? "Below cost — use only for same-day cash recovery."
                   : guardrail.breachesMinMarginFloor
-                    ? "Below target margin floor, still profitable."
-                    : "Healthy margin preserved."}
+                    ? "Below preferred floor, still profit-positive."
+                    : "Healthy profit margin protected."}
               </p>
             </div>
 
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-900"
+                className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-900"
               >
                 {error}
               </div>
@@ -419,12 +477,12 @@ export function PromoStudio({
             <button
               type="submit"
               disabled={generating || selectedItems.length === 0}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-extrabold text-white shadow-xs transition hover:bg-emerald-800 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-3.5 text-sm font-extrabold text-white shadow-md shadow-emerald-900/15 transition hover:from-emerald-800 hover:to-teal-800 disabled:opacity-60"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               {generating
-                ? "Generating Promo with Gemini AI..."
-                : `Generate ${selectedItems.length > 1 ? "Combo Bundle" : "Neighborhood"} Promo`}
+                ? "Crafting WhatsApp & Poster..."
+                : `Generate ${selectedItems.length > 1 ? "Combo Pack" : "Flash"} Promo`}
             </button>
           </div>
         </form>

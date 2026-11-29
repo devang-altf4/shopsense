@@ -14,9 +14,8 @@ function stripMongoId<T extends object>(doc: T & { _id?: unknown }): T {
 }
 
 /**
- * Loads an existing shop profile from MongoDB Atlas or seeds a default
- * neighborhood grocery preset on first visit so evaluators have an instant
- * working workspace with zero login barriers.
+ * Loads an existing shop workspace in a single parallel read, or seeds a
+ * default neighborhood grocery shop on first visit for instant exploration.
  */
 export async function getOrInitializeShopWorkspace(
   shopId: string,
@@ -26,12 +25,12 @@ export async function getOrInitializeShopWorkspace(
     getInventoryCollection(),
   ]);
 
-  const existingShop = await shopsCol.findOne({ shopId });
+  const [existingShop, rawItems] = await Promise.all([
+    shopsCol.findOne({ shopId }),
+    inventoryCol.find({ shopId }).sort({ updatedAt: -1 }).toArray(),
+  ]);
+
   if (existingShop) {
-    const rawItems = await inventoryCol
-      .find({ shopId })
-      .sort({ updatedAt: -1 })
-      .toArray();
     return {
       shop: stripMongoId(existingShop),
       items: rawItems.map(stripMongoId),
@@ -69,11 +68,12 @@ export async function seedShopWithPreset(
     updatedAt: nowIso,
   }));
 
-  await shopsCol.replaceOne({ shopId }, shop, { upsert: true });
-  await inventoryCol.deleteMany({ shopId });
-  if (items.length > 0) {
-    await inventoryCol.insertMany(items);
-  }
+  await Promise.all([
+    shopsCol.replaceOne({ shopId }, shop, { upsert: true }),
+    inventoryCol.deleteMany({ shopId }).then(() =>
+      items.length > 0 ? inventoryCol.insertMany(items) : undefined,
+    ),
+  ]);
 
   return { shop, items };
 }

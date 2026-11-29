@@ -127,7 +127,7 @@ export function ShopSettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -137,7 +137,7 @@ export function ShopSettingsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="shop-settings-title"
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-300 bg-white p-6 shadow-2xl"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
       >
         <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <h2
@@ -145,13 +145,13 @@ export function ShopSettingsModal({
             className="flex items-center gap-2 text-lg font-extrabold text-slate-900"
           >
             <Settings className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-            Shop Profile &amp; Triage Thresholds
+            Store Profile &amp; Alert Rules
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close shop settings"
-            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            aria-label="Close store settings"
+            className="rounded-xl p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -161,7 +161,7 @@ export function ShopSettingsModal({
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-900"
+              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-semibold text-red-900"
             >
               {error}
             </div>
@@ -182,7 +182,7 @@ export function ShopSettingsModal({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
               />
             </div>
 
@@ -191,13 +191,13 @@ export function ShopSettingsModal({
                 htmlFor="settings-shop-type"
                 className="block text-xs font-bold uppercase tracking-wide text-slate-700"
               >
-                Business Category
+                Store Type
               </label>
               <select
                 id="settings-shop-type"
                 value={shopType}
                 onChange={(e) => applyShopTypeDefaults(e.target.value as ShopType)}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
               >
                 <option value="grocery">Neighborhood Grocery / Kirana</option>
                 <option value="bakery">Local Bakery</option>
@@ -219,7 +219,7 @@ export function ShopSettingsModal({
                 required
                 value={locality}
                 onChange={(e) => setLocality(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
               />
             </div>
 
@@ -236,7 +236,7 @@ export function ShopSettingsModal({
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
                 placeholder="+91 98230 77412"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
               />
             </div>
 
@@ -253,7 +253,7 @@ export function ShopSettingsModal({
                 required
                 value={pickupHours}
                 onChange={(e) => setPickupHours(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
               />
             </div>
 
@@ -272,7 +272,7 @@ export function ShopSettingsModal({
                   maxLength={4}
                   value={currencySymbol}
                   onChange={(e) => setCurrencySymbol(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
                 />
               </div>
               <div>
@@ -288,7 +288,7 @@ export function ShopSettingsModal({
                   onChange={(e) =>
                     setDefaultLanguage(e.target.value as PromoLanguage)
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
                 >
                   <option value="english">English</option>
                   <option value="hinglish">Hinglish</option>
@@ -298,11 +298,11 @@ export function ShopSettingsModal({
             </div>
           </div>
 
-          <fieldset className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <fieldset className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <legend className="px-2 text-xs font-extrabold uppercase tracking-wider text-slate-800">
-              Transparent Stock Triage Thresholds
+              Alert Sensitivity Rules
             </legend>
-            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
               <div>
                 <label
                   htmlFor="th-expiry"
@@ -317,7 +317,7 @@ export function ShopSettingsModal({
                   max={180}
                   value={expiryWarningDays}
                   onChange={(e) => setExpiryWarningDays(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm"
                 />
               </div>
 
@@ -326,7 +326,7 @@ export function ShopSettingsModal({
                   htmlFor="th-lead"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Reorder Lead Time (days)
+                  Restock Lead Time (d)
                 </label>
                 <input
                   id="th-lead"
@@ -337,7 +337,7 @@ export function ShopSettingsModal({
                   onChange={(e) =>
                     setStockoutLeadTimeDays(Number(e.target.value))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm"
                 />
               </div>
 
@@ -346,7 +346,7 @@ export function ShopSettingsModal({
                   htmlFor="th-fast"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Fast-Mover Min (units/day)
+                  Fast-Mover Min (/day)
                 </label>
                 <input
                   id="th-fast"
@@ -357,7 +357,7 @@ export function ShopSettingsModal({
                   onChange={(e) =>
                     setFastMoverMinDailySales(Number(e.target.value))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm"
                 />
               </div>
 
@@ -366,7 +366,7 @@ export function ShopSettingsModal({
                   htmlFor="th-dead"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Dead Stock Threshold (days)
+                  Slow Stock Alert (d)
                 </label>
                 <input
                   id="th-dead"
@@ -377,7 +377,7 @@ export function ShopSettingsModal({
                   onChange={(e) =>
                     setDeadStockDaysOfSupply(Number(e.target.value))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm"
                 />
               </div>
 
@@ -386,7 +386,7 @@ export function ShopSettingsModal({
                   htmlFor="th-cover"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Reorder Cover Target (days)
+                  Reorder Cover (days)
                 </label>
                 <input
                   id="th-cover"
@@ -397,7 +397,7 @@ export function ShopSettingsModal({
                   onChange={(e) =>
                     setTargetReorderCoverDays(Number(e.target.value))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm"
                 />
               </div>
 
@@ -406,7 +406,7 @@ export function ShopSettingsModal({
                   htmlFor="th-margin"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Min Margin Guardrail (%)
+                  Min Margin Floor (%)
                 </label>
                 <input
                   id="th-margin"
@@ -417,7 +417,7 @@ export function ShopSettingsModal({
                   onChange={(e) =>
                     setMinMarginFloorPercent(Number(e.target.value))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm"
                 />
               </div>
             </div>
@@ -427,16 +427,16 @@ export function ShopSettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-700 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+              className="rounded-xl bg-emerald-700 px-5 py-2 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60"
             >
-              {saving ? "Saving..." : "Save Profile & Recalculate"}
+              {saving ? "Saving..." : "Save & Update Alerts"}
             </button>
           </div>
         </form>

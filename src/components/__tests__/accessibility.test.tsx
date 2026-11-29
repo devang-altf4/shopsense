@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { buildSampleShopPreset } from "@/domain/sampleData";
 import { runStockTriage } from "@/domain/triage";
-import type { PromoCampaign, ShopProfile } from "@/domain/types";
+import type { PromoCampaign, ShopProfile, TriageStatus } from "@/domain/types";
+import { GuidedTour } from "../GuidedTour";
 import { PosterPreview } from "../PosterPreview";
 import { PromoStudio } from "../PromoStudio";
 import { ShopSettingsModal } from "../ShopSettingsModal";
@@ -50,11 +52,12 @@ const sampleCampaign: PromoCampaign = {
     posterHeadline: "FRESH PANEER DEAL",
     posterSubheadline: "Limited chilled batch — grab yours before 10 PM",
     posterCallout: "Walk in or message on WhatsApp to reserve",
-    bundleRationale: "Clears near-expiry dairy ahead of expiry while preserving positive unit margin.",
+    bundleRationale:
+      "Clears near-expiry dairy ahead of expiry while preserving positive unit margin.",
     bestSendWindow: "5:00 PM – 6:30 PM",
     suggestedDiscountPercent: 20,
   },
-  modelUsed: "gemini-3.1-flash-lite",
+  modelUsed: "gemini-3-flash-preview",
   createdAt: "2026-11-29T09:00:00.000Z",
 };
 
@@ -68,41 +71,53 @@ async function assertNoAxeViolations(container: HTMLElement) {
   expect(results.violations).toEqual([]);
 }
 
-describe("UI components and WCAG accessibility compliance", () => {
+function InteractiveTriageHarness() {
+  const [filter, setFilter] = useState<TriageStatus | "all">("all");
+  return (
+    <main>
+      <h1>ShopSense Test Workspace</h1>
+      <SummaryStrip
+        summary={summary}
+        currencySymbol="₹"
+        activeFilter={filter}
+        onSelectFilter={setFilter}
+      />
+      <TriageQueue
+        shop={sampleShop}
+        items={triaged}
+        statusFilter={filter}
+        onStatusFilterChange={setFilter}
+        onPromoteItem={vi.fn()}
+        onUpdateQuantity={vi.fn(async () => {})}
+        onDeleteItem={vi.fn(async () => {})}
+        onNotify={vi.fn()}
+      />
+    </main>
+  );
+}
+
+describe("UI components, guided tour, and WCAG accessibility compliance", () => {
   it("renders SummaryStrip and TriageQueue with zero axe violations and working search/filter", async () => {
     const user = userEvent.setup();
-    const onPromote = vi.fn();
-
-    const { container } = render(
-      <main>
-        <h1>ShopSense Test Workspace</h1>
-        <SummaryStrip summary={summary} currencySymbol="₹" />
-        <TriageQueue
-          shop={sampleShop}
-          items={triaged}
-          onPromoteItem={onPromote}
-          onUpdateQuantity={vi.fn(async () => {})}
-          onDeleteItem={vi.fn(async () => {})}
-          onNotify={vi.fn()}
-        />
-      </main>,
-    );
+    const { container } = render(<InteractiveTriageHarness />);
 
     await assertNoAxeViolations(container);
 
-    // Filter to Stockout Risk bucket
-    const stockoutBtn = screen.getByRole("button", { name: /Stockout Risk/i });
+    // Filter via Stockout pill
+    const stockoutBtn = screen.getByRole("button", { name: /^Stockout \(/i });
     await user.click(stockoutBtn);
     expect(stockoutBtn).toHaveAttribute("aria-pressed", "true");
 
-    // Search for a specific SKU
+    // Reset filter and search
     await user.click(screen.getByRole("button", { name: /^All /i }));
     const searchInput = screen.getByLabelText(/Search inventory/i);
     await user.type(searchInput, "Paneer");
-    expect(screen.getByText(/Malai Fresh Paneer/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Malai Fresh Paneer/i).length).toBeGreaterThan(
+      0,
+    );
   });
 
-  it("renders PromoStudio and PosterPreview with zero axe violations and accessible controls", async () => {
+  it("renders PromoStudio and PosterPreview with zero axe violations and no backend jargon", async () => {
     const { container } = render(
       <main>
         <h1>Promo Studio</h1>
@@ -119,6 +134,7 @@ describe("UI components and WCAG accessibility compliance", () => {
 
     await assertNoAxeViolations(container);
     expect(screen.getByText(/Margin Guardrail Check/i)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/mongodb|atlas|gemini-3/i);
     expect(
       screen.getByRole("link", { name: /Open in WhatsApp/i }),
     ).toHaveAttribute("href", expect.stringContaining("https://wa.me/"));
@@ -154,6 +170,47 @@ describe("UI components and WCAG accessibility compliance", () => {
 
     await assertNoAxeViolations(container);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("steps through GuidedTour and dismisses cleanly on Escape with zero axe violations", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    const { container } = render(
+      <main>
+        <h1>ShopSense</h1>
+        <button type="button" data-tour="step-1">
+          Demo Store
+        </button>
+        <GuidedTour
+          open={true}
+          onClose={onClose}
+          steps={[
+            {
+              id: "s1",
+              targetSelector: '[data-tour="step-1"]',
+              title: "Step One",
+              description: "Click here to switch stores.",
+              actionHint: "Click here",
+            },
+            {
+              id: "s2",
+              targetSelector: '[data-tour="step-1"]',
+              title: "Step Two",
+              description: "Launch a promo next.",
+              actionHint: "Next click",
+            },
+          ]}
+        />
+      </main>,
+    );
+
+    await assertNoAxeViolations(container);
+    expect(screen.getByText("Step One")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Next/i }));
+    expect(screen.getByText("Step Two")).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(1);
   });

@@ -9,6 +9,7 @@ import {
   PlusCircle,
   Sparkles,
   Upload,
+  Wand2,
 } from "lucide-react";
 import {
   buildInventoryTemplateCsv,
@@ -29,7 +30,12 @@ interface InventoryManagerProps {
   onNotify: (message: string) => void;
 }
 
+type IngestMode = "ai_scan" | "csv" | "manual";
+
 const MAX_IMAGE_BYTES = 3_500_000;
+
+const SAMPLE_LEDGER_NOTE =
+  "20 packs Amul Fresh Dahi 400g MRP 45 cost 35 expires in 2 days sells 5/day\n8 bags Kolam Rice 5kg MRP 440 cost 365 sells 6/day\n18 jars Artisanal Peanut Butter 500g MRP 290 cost 195 sells 0.4/day";
 
 export function InventoryManager({
   shopId,
@@ -38,6 +44,8 @@ export function InventoryManager({
   onBulkImport,
   onNotify,
 }: InventoryManagerProps) {
+  const [mode, setMode] = useState<IngestMode>("ai_scan");
+
   // Manual add state
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
@@ -73,7 +81,6 @@ export function InventoryManager({
   const [extractedItems, setExtractedItems] = useState<ExtractedLedgerItem[]>(
     [],
   );
-  const [extractedModel, setExtractedModel] = useState("");
   const [committingExtracted, setCommittingExtracted] = useState(false);
 
   async function handleManualSubmit(event: React.FormEvent) {
@@ -101,7 +108,7 @@ export function InventoryManager({
       setSupplierName("");
     } catch (err) {
       setManualError(
-        err instanceof Error ? err.message : "Could not add inventory item.",
+        err instanceof Error ? err.message : "Could not add item.",
       );
     } finally {
       setManualSaving(false);
@@ -117,7 +124,7 @@ export function InventoryManager({
     a.download = "shopsense-inventory-template.csv";
     a.click();
     URL.revokeObjectURL(url);
-    onNotify("Downloaded sample CSV template.");
+    onNotify("Sample CSV template downloaded.");
   }
 
   async function handleCsvFileChange(
@@ -142,7 +149,7 @@ export function InventoryManager({
       setCsvFileName("");
     } catch (err) {
       setCsvError(
-        err instanceof Error ? err.message : "Failed to import CSV batch.",
+        err instanceof Error ? err.message : "Could not import CSV batch.",
       );
     } finally {
       setCsvImporting(false);
@@ -164,7 +171,7 @@ export function InventoryManager({
       file.type !== "image/png" &&
       file.type !== "image/webp"
     ) {
-      setScanError("Upload a JPG, PNG, or WEBP image of your stock sheet.");
+      setScanError("Upload a JPG, PNG, or WEBP photo of your stock register.");
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
@@ -206,16 +213,15 @@ export function InventoryManager({
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Unable to extract items.");
+        throw new Error(data.error || "Unable to scan stock notes.");
       }
       setExtractedItems(data.items ?? []);
-      setExtractedModel(data.modelUsed ?? "");
       onNotify(
-        `Extracted ${data.items?.length ?? 0} stock item(s). Review before saving.`,
+        `Scanned ${data.items?.length ?? 0} item(s). Review and tap Confirm to add.`,
       );
     } catch (err) {
       setScanError(
-        err instanceof Error ? err.message : "Could not digitize stock notes.",
+        err instanceof Error ? err.message : "Could not read stock notes.",
       );
     } finally {
       setScanning(false);
@@ -238,42 +244,121 @@ export function InventoryManager({
       setLedgerImageName("");
     } catch (err) {
       setScanError(
-        err instanceof Error ? err.message : "Could not save extracted items.",
+        err instanceof Error ? err.message : "Could not add scanned items.",
       );
     } finally {
       setCommittingExtracted(false);
     }
   }
 
+  const modeTabs: Array<{
+    id: IngestMode;
+    label: string;
+    hint: string;
+    icon: typeof Sparkles;
+  }> = [
+    {
+      id: "ai_scan",
+      label: "AI Register Scan",
+      hint: "Paste notes or snap photo",
+      icon: Sparkles,
+    },
+    {
+      id: "csv",
+      label: "Upload CSV",
+      hint: "Excel / Sheets export",
+      icon: FileSpreadsheet,
+    },
+    {
+      id: "manual",
+      label: "Quick Add",
+      hint: "Single item entry",
+      icon: PlusCircle,
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-      {/* Column 1: AI Paper-Ledger Scanner + CSV Import */}
-      <div className="space-y-6">
-        {/* AI Paper-Ledger Digitizer */}
+    <div className="mx-auto max-w-4xl space-y-5">
+      {/* Clean 3-Option Segmented Picker */}
+      <div
+        className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+        role="group"
+        aria-label="Choose how to add daily stock"
+      >
+        {modeTabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = mode === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setMode(tab.id)}
+              className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition ${
+                active
+                  ? "border-emerald-700 bg-slate-950 text-white shadow-md"
+                  : "border-slate-200 bg-white text-slate-900 shadow-xs hover:border-emerald-400"
+              }`}
+            >
+              <span
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                  active
+                    ? "bg-emerald-400 text-slate-950"
+                    : "bg-emerald-50 text-emerald-700"
+                }`}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-sm font-extrabold">{tab.label}</span>
+                <span
+                  className={`block text-xs ${
+                    active ? "text-slate-300" : "text-slate-600"
+                  }`}
+                >
+                  {tab.hint}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mode 1: AI Paper-Ledger / Note Scanner */}
+      {mode === "ai_scan" && (
         <section
           aria-labelledby="ledger-digitizer-heading"
-          className="rounded-xl border border-slate-300 bg-white p-5 shadow-xs"
+          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
         >
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2
                 id="ledger-digitizer-heading"
-                className="flex items-center gap-2 text-base font-extrabold text-slate-900"
+                className="flex items-center gap-2 text-lg font-extrabold text-slate-950"
               >
                 <Sparkles
-                  className="h-4 w-4 text-emerald-700"
+                  className="h-5 w-5 text-emerald-700"
                   aria-hidden="true"
                 />
-                AI Paper-Ledger &amp; Voice-Note Stock Capture
+                Turn Paper Notes Into Live Stock
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                Paste rough notebook entries or snap a photo of your register. Gemini
-                converts them into structured SKUs for review.
+              <p className="mt-1 text-xs font-medium text-slate-600">
+                Type or paste your daily notebook / WhatsApp stock list — or attach
+                a photo of your paper register.
               </p>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setLedgerNotes(SAMPLE_LEDGER_NOTE)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
+            >
+              <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Fill Sample Note
+            </button>
           </div>
 
-          <form onSubmit={handleExtractLedger} className="mt-4 space-y-3">
+          <form onSubmit={handleExtractLedger} className="mt-4 space-y-4">
             <div>
               <label
                 htmlFor="ledger-notes-input"
@@ -286,20 +371,20 @@ export function InventoryManager({
                 rows={4}
                 value={ledgerNotes}
                 onChange={(e) => setLedgerNotes(e.target.value)}
-                placeholder="Example: 18 packs Amul Dahi 400g MRP 45 cost 36 expires in 2 days sells 4/day; 10 bags Basmati Rice 5kg MRP 620 cost 510 sells 5/day"
-                className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-900 placeholder:text-slate-500"
+                placeholder="Example: 18 packs Amul Dahi 400g MRP 45 cost 36 expires in 2 days sells 4/day"
+                className="mt-1.5 w-full rounded-2xl border border-slate-300 p-3.5 text-sm text-slate-900 placeholder:text-slate-500"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label
                 htmlFor="ledger-photo-input"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
               >
                 <Camera className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                 {ledgerImageName
-                  ? `Photo attached: ${ledgerImageName}`
-                  : "Attach Ledger Photo (Optional)"}
+                  ? `Photo ready: ${ledgerImageName}`
+                  : "Attach Register Photo (Optional)"}
                 <input
                   id="ledger-photo-input"
                   type="file"
@@ -312,17 +397,17 @@ export function InventoryManager({
               <button
                 type="submit"
                 disabled={scanning}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {scanning ? "Extracting with Gemini..." : "Extract Structured SKUs"}
+                {scanning ? "Scanning Notes..." : "Scan & Structure Stock"}
               </button>
             </div>
 
             {scanError && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-900"
+                className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-900"
               >
                 {scanError}
               </div>
@@ -330,43 +415,37 @@ export function InventoryManager({
           </form>
 
           {extractedItems.length > 0 && (
-            <div className="mt-4 rounded-xl border border-emerald-300 bg-emerald-50/70 p-4">
+            <div className="mt-5 rounded-2xl border border-emerald-300 bg-emerald-50/70 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-extrabold text-emerald-950">
-                  Review {extractedItems.length} Extracted SKU
-                  {extractedItems.length === 1 ? "" : "s"} ({extractedModel})
+                <p className="text-sm font-extrabold text-emerald-950">
+                  Review {extractedItems.length} Scanned Item
+                  {extractedItems.length === 1 ? "" : "s"}
                 </p>
                 <button
                   type="button"
                   disabled={committingExtracted}
                   onClick={handleSaveExtracted}
-                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {committingExtracted ? "Saving..." : "Confirm & Add to Inventory"}
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  {committingExtracted ? "Adding..." : "Confirm & Add to Store"}
                 </button>
               </div>
-              <ul className="mt-3 space-y-2 text-xs text-slate-800">
+              <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {extractedItems.map((item, idx) => (
                   <li
                     key={`${item.sku}-${idx}`}
-                    className="rounded-lg border border-emerald-200 bg-white px-3 py-2"
+                    className="rounded-xl border border-emerald-200 bg-white p-3 text-xs"
                   >
-                    <p className="font-bold text-slate-900">
-                      {item.name}{" "}
-                      <span className="font-mono text-slate-600">
-                        ({item.sku})
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-slate-700">
+                    <p className="font-extrabold text-slate-950">{item.name}</p>
+                    <p className="mt-1 font-medium text-slate-700">
                       Qty: {item.quantity} {item.unit} &bull; MRP{" "}
                       {currencySymbol}
-                      {item.sellingPrice} (Cost {currencySymbol}
-                      {item.unitCost}) &bull; Expiry:{" "}
+                      {item.sellingPrice} &bull; Expiry:{" "}
                       {item.expiryDate ?? "None"}
                     </p>
-                    <p className="mt-0.5 text-emerald-900">
-                      Note: {item.confidenceNote}
+                    <p className="mt-1 text-emerald-900">
+                      {item.confidenceNote}
                     </p>
                   </li>
                 ))}
@@ -374,55 +453,55 @@ export function InventoryManager({
             </div>
           )}
         </section>
+      )}
 
-        {/* CSV Spreadsheet Upload */}
+      {/* Mode 2: CSV Upload */}
+      {mode === "csv" && (
         <section
           aria-labelledby="csv-import-heading"
-          className="rounded-xl border border-slate-300 bg-white p-5 shadow-xs"
+          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2
                 id="csv-import-heading"
-                className="flex items-center gap-2 text-base font-extrabold text-slate-900"
+                className="flex items-center gap-2 text-lg font-extrabold text-slate-950"
               >
                 <FileSpreadsheet
-                  className="h-4 w-4 text-emerald-700"
+                  className="h-5 w-5 text-emerald-700"
                   aria-hidden="true"
                 />
-                Import Inventory CSV Spreadsheet
+                Import Stock Spreadsheet (.CSV)
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                Upload exported Excel/Sheets CSV (max 500 rows, 1 MB). Formula
-                injection cells are automatically neutralized.
+              <p className="mt-1 text-xs font-medium text-slate-600">
+                Upload your Excel or Google Sheets export (up to 500 items).
               </p>
             </div>
 
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-900 hover:bg-slate-50"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              CSV Template
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download Template
             </button>
           </div>
 
           <div className="mt-4">
             <label
               htmlFor="csv-upload-input"
-              className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition hover:border-emerald-600 hover:bg-emerald-50/40"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center transition hover:border-emerald-600 hover:bg-emerald-50/40"
             >
-              <Upload
-                className="h-6 w-6 text-emerald-700"
-                aria-hidden="true"
-              />
-              <span className="mt-2 text-sm font-bold text-slate-900">
-                {csvFileName || "Choose a .csv inventory sheet"}
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                <Upload className="h-6 w-6" aria-hidden="true" />
               </span>
-              <span className="mt-0.5 text-xs text-slate-600">
+              <span className="mt-3 text-sm font-extrabold text-slate-950">
+                {csvFileName || "Tap to choose your .csv stock sheet"}
+              </span>
+              <span className="mt-1 text-xs text-slate-600">
                 Columns: sku, name, category, quantity, unit, avg_daily_sales,
-                unit_cost, selling_price, expiry_date, supplier_name
+                unit_cost, selling_price, expiry_date
               </span>
               <input
                 id="csv-upload-input"
@@ -437,26 +516,26 @@ export function InventoryManager({
           {csvError && (
             <div
               role="alert"
-              className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-900"
+              className="mt-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-900"
             >
               {csvError}
             </div>
           )}
 
           {csvPreview && (
-            <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-bold text-slate-900">
-                Parsed {csvPreview.items.length} valid row
+            <div className="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-sm font-extrabold text-slate-900">
+                Ready to import {csvPreview.items.length} item
                 {csvPreview.items.length === 1 ? "" : "s"}
                 {csvPreview.errors.length > 0
-                  ? ` • ${csvPreview.errors.length} row error(s)`
+                  ? ` (${csvPreview.errors.length} row issue${csvPreview.errors.length === 1 ? "" : "s"})`
                   : ""}
               </p>
 
               {csvPreview.errors.length > 0 && (
                 <ul
                   role="alert"
-                  className="max-h-32 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-900"
+                  className="max-h-32 overflow-y-auto rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900"
                 >
                   {csvPreview.errors.map((err, i) => (
                     <li key={i}>
@@ -468,21 +547,21 @@ export function InventoryManager({
 
               {csvPreview.items.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800">
+                  <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-800">
                     <input
                       type="checkbox"
                       checked={replaceExisting}
                       onChange={(e) => setReplaceExisting(e.target.checked)}
                       className="h-4 w-4 rounded border-slate-400 text-emerald-700"
                     />
-                    Replace existing shop inventory
+                    Replace existing store list
                   </label>
 
                   <button
                     type="button"
                     disabled={csvImporting}
                     onClick={handleCommitCsv}
-                    className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-60"
+                    className="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60"
                   >
                     {csvImporting
                       ? "Importing..."
@@ -493,224 +572,230 @@ export function InventoryManager({
             </div>
           )}
         </section>
-      </div>
+      )}
 
-      {/* Column 2: Quick Manual Add Item */}
-      <section
-        aria-labelledby="manual-add-heading"
-        className="h-fit rounded-xl border border-slate-300 bg-white p-5 shadow-xs"
-      >
-        <h2
-          id="manual-add-heading"
-          className="flex items-center gap-2 text-base font-extrabold text-slate-900"
+      {/* Mode 3: Quick Manual Entry */}
+      {mode === "manual" && (
+        <section
+          aria-labelledby="manual-add-heading"
+          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
         >
-          <PlusCircle className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-          Add Single Inventory Item
-        </h2>
-        <p className="mt-1 text-xs text-slate-600">
-          Add or log a new batch directly into your MongoDB Atlas shop ledger.
-        </p>
-
-        <form onSubmit={handleManualSubmit} className="mt-4 space-y-4">
-          {manualError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-900"
-            >
-              {manualError}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="add-name"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Product Name *
-              </label>
-              <input
-                id="add-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Fresh Malai Paneer 200g"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-sku"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                SKU Code
-              </label>
-              <input
-                id="add-sku"
-                type="text"
-                value={sku}
-                onChange={(e) => setSku(e.target.value)}
-                placeholder="Auto-generated if blank"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-category"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Category *
-              </label>
-              <input
-                id="add-category"
-                type="text"
-                required
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-qty"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Stock Quantity *
-              </label>
-              <input
-                id="add-qty"
-                type="number"
-                min={0}
-                step="any"
-                required
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-unit"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Unit *
-              </label>
-              <input
-                id="add-unit"
-                type="text"
-                required
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                placeholder="packs, loaves, bottles"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-cost"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Unit Cost ({currencySymbol}) *
-              </label>
-              <input
-                id="add-cost"
-                type="number"
-                min={0}
-                step="0.01"
-                required
-                value={unitCost}
-                onChange={(e) => setUnitCost(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-price"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Selling Price / MRP ({currencySymbol}) *
-              </label>
-              <input
-                id="add-price"
-                type="number"
-                min={0.01}
-                step="0.01"
-                required
-                value={sellingPrice}
-                onChange={(e) => setSellingPrice(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-velocity"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Avg Daily Sales *
-              </label>
-              <input
-                id="add-velocity"
-                type="number"
-                min={0}
-                step="0.1"
-                required
-                value={avgDailySales}
-                onChange={(e) => setAvgDailySales(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="add-expiry"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Expiry Date (Optional)
-              </label>
-              <input
-                id="add-expiry"
-                type="date"
-                value={expiryDate}
-                onChange={(e) => setExpiryDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="add-supplier"
-                className="block text-xs font-bold uppercase tracking-wide text-slate-700"
-              >
-                Supplier / Distributor Name
-              </label>
-              <input
-                id="add-supplier"
-                type="text"
-                value={supplierName}
-                onChange={(e) => setSupplierName(e.target.value)}
-                placeholder="Optional supplier for reorder checklists"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={manualSaving}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+          <h2
+            id="manual-add-heading"
+            className="flex items-center gap-2 text-lg font-extrabold text-slate-950"
           >
-            {manualSaving ? "Saving to Atlas..." : "Add Item & Run Triage"}
-          </button>
-        </form>
-      </section>
+            <PlusCircle
+              className="h-5 w-5 text-emerald-700"
+              aria-hidden="true"
+            />
+            Add a Single Product
+          </h2>
+          <p className="mt-1 text-xs font-medium text-slate-600">
+            Log a fresh shelf delivery and immediately calculate expiry &amp;
+            restock alerts.
+          </p>
+
+          <form onSubmit={handleManualSubmit} className="mt-4 space-y-4">
+            {manualError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-900"
+              >
+                {manualError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="add-name"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Product Name *
+                </label>
+                <input
+                  id="add-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Fresh Malai Paneer 200g"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-sku"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Item Code / SKU
+                </label>
+                <input
+                  id="add-sku"
+                  type="text"
+                  value={sku}
+                  onChange={(e) => setSku(e.target.value)}
+                  placeholder="Auto-generated if blank"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-category"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Category *
+                </label>
+                <input
+                  id="add-category"
+                  type="text"
+                  required
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-qty"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Quantity In Stock *
+                </label>
+                <input
+                  id="add-qty"
+                  type="number"
+                  min={0}
+                  step="any"
+                  required
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-unit"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Unit *
+                </label>
+                <input
+                  id="add-unit"
+                  type="text"
+                  required
+                  value={unit}
+                  onChange={(e) => setUnit(e.target.value)}
+                  placeholder="packs, loaves, bottles"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-cost"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Cost Price ({currencySymbol}) *
+                </label>
+                <input
+                  id="add-cost"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  required
+                  value={unitCost}
+                  onChange={(e) => setUnitCost(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-price"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Selling Price / MRP ({currencySymbol}) *
+                </label>
+                <input
+                  id="add-price"
+                  type="number"
+                  min={0.01}
+                  step="0.01"
+                  required
+                  value={sellingPrice}
+                  onChange={(e) => setSellingPrice(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-velocity"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Avg Daily Sales *
+                </label>
+                <input
+                  id="add-velocity"
+                  type="number"
+                  min={0}
+                  step="0.1"
+                  required
+                  value={avgDailySales}
+                  onChange={(e) => setAvgDailySales(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="add-expiry"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Expiry Date (Optional)
+                </label>
+                <input
+                  id="add-expiry"
+                  type="date"
+                  value={expiryDate}
+                  onChange={(e) => setExpiryDate(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="add-supplier"
+                  className="block text-xs font-bold uppercase tracking-wide text-slate-700"
+                >
+                  Supplier Name (Optional)
+                </label>
+                <input
+                  id="add-supplier"
+                  type="text"
+                  value={supplierName}
+                  onChange={(e) => setSupplierName(e.target.value)}
+                  placeholder="Used when generating your WhatsApp reorder list"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={manualSaving}
+              className="w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
+            >
+              {manualSaving ? "Saving Item..." : "Add Item to Store"}
+            </button>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

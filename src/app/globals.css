@@ -6,7 +6,7 @@
   }
 
   body {
-    background-color: #f8fafc;
+    background-color: #f4f7fb;
     color: #0f172a;
     font-family:
       var(--font-plus-jakarta),
@@ -19,9 +19,37 @@
   }
 
   :focus-visible {
-    outline: 3px solid #047857;
+    outline: 3px solid #059669;
     outline-offset: 2px;
   }
+}
+
+@keyframes pointerNudge {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-6px, -6px) scale(1.06);
+  }
+}
+
+@keyframes subtleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-pointer-nudge {
+  animation: pointerNudge 1.15s ease-in-out infinite;
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 3s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

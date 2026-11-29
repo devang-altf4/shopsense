@@ -24,7 +24,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const { triaged, summary } = runStockTriage(items, shop.thresholds);
     return NextResponse.json({ shop, items: triaged, summary });
   } catch {
-    return jsonError("Unable to fetch inventory from database.", 500);
+    return jsonError("Unable to load store inventory right now.", 500);
   }
 }
 
