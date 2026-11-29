@@ -233,4 +233,84 @@ describe("UI components, guided tour, and WCAG accessibility compliance", () => 
     await user.click(screen.getByRole("button", { name: "Skip Guide" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("supports compact mobile layout, collapsible tip, and Dynamic Island minimize/expand with zero axe violations", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: 390,
+    });
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 760,
+    });
+
+    try {
+      const { container } = render(
+        <main>
+          <h1>ShopSense Mobile</h1>
+          <div data-tour="mobile-card">Shelf Health Card</div>
+          <GuidedTour
+            open={true}
+            onClose={onClose}
+            steps={[
+              {
+                id: "m1",
+                sectionLabel: "Shelf Pulse",
+                targetSelector: '[data-tour="mobile-card"]',
+                title: "Compact Step One",
+                description: "Short mobile walkthrough description.",
+                tryHint: "Tap any filter tile below the ring.",
+                actionHint: "Tap tile",
+              },
+              {
+                id: "m2",
+                sectionLabel: "Promo Studio",
+                targetSelector: '[data-tour="mobile-card"]',
+                title: "Compact Step Two",
+                description: "Generate a margin-safe promo.",
+                tryHint: "Slide discount bar.",
+                actionHint: "Slide bar",
+              },
+            ]}
+          />
+        </main>,
+      );
+
+      await assertNoAxeViolations(container);
+
+      // On mobile, "Try it live" tip starts collapsed to save vertical space
+      expect(screen.queryByText(/Tap any filter tile below/i)).not.toBeInTheDocument();
+
+      // Tapping Tip reveals it on demand
+      await user.click(screen.getByRole("button", { name: /^Tip$/i }));
+      expect(screen.getByText(/Tap any filter tile below/i)).toBeInTheDocument();
+
+      // Minimizing collapses the card into the compact floating pill with zero axe violations
+      await user.click(screen.getByRole("button", { name: /Minimize guided tour/i }));
+      expect(screen.getByRole("button", { name: /Expand guided tour/i })).toBeInTheDocument();
+      await assertNoAxeViolations(container);
+
+      // Stepping forward works directly from the minimized pill
+      await user.click(screen.getByRole("button", { name: /^Next$/i }));
+      expect(screen.getByText("2/2")).toBeInTheDocument();
+
+      // Expanding brings back the compact card on Step 2
+      await user.click(screen.getByRole("button", { name: /Expand guided tour/i }));
+      expect(screen.getByText("Compact Step Two")).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        value: originalWidth,
+      });
+      Object.defineProperty(window, "innerHeight", {
+        configurable: true,
+        value: originalHeight,
+      });
+    }
+  });
 });
