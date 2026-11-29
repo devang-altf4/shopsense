@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  weight: ["600", "700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "ShopSense — AI Inventory Triage & Hyperlocal Promo Studio",
+  title: "ShopSense — AI Inventory Triage & Hyperlocal Promo Assistant",
   description:
-    "Turn daily neighborhood store inventory into automated shelf triage, supplier reorder checklists, and ready-to-share WhatsApp and in-store promotions.",
+    "Turn daily neighborhood store inventory into visual shelf health triage, supplier reorder lists, and instant WhatsApp and in-store promotions.",
 };
 
 export default function RootLayout({
@@ -26,11 +28,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-screen bg-[#F7F7F8] font-sans text-zinc-950 antialiased selection:bg-emerald-200 selection:text-zinc-950">
+    <html lang="en" className={`${plusJakarta.variable} ${inter.variable}`}>
+      <body className="min-h-screen bg-[#F9F9FF] font-sans text-[#181C23] antialiased selection:bg-[#9FF1BD] selection:text-[#002110]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-zinc-950 focus:px-4 py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#0F5132] focus:px-5 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
         >
           Skip to main content
         </a>

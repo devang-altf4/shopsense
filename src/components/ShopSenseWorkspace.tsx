@@ -5,11 +5,10 @@ import { motion } from "motion/react";
 import {
   Compass,
   History,
-  ListChecks,
-  MapPin,
+  LayoutGrid,
   Megaphone,
-  Plus,
   PlusCircle,
+  QrCode,
   Settings,
 } from "lucide-react";
 import { runStockTriage } from "@/domain/triage";
@@ -48,48 +47,33 @@ function getOrCreateClientShopId(): string {
   return generated;
 }
 
-const PRESET_OPTIONS: Array<{ key: SamplePresetKey; label: string }> = [
-  { key: "grocery", label: "Grocery" },
-  { key: "bakery", label: "Bakery" },
-  { key: "pharmacy", label: "Pharmacy" },
+const PRESET_OPTIONS: Array<{
+  key: SamplePresetKey;
+  label: string;
+  shortStore: string;
+}> = [
+  { key: "grocery", label: "Grocery", shortStore: "FreshBasket" },
+  { key: "bakery", label: "Bakery", shortStore: "Hearth & Crumb" },
+  { key: "pharmacy", label: "Pharmacy", shortStore: "Arogya Care" },
 ];
 
-const TAB_TITLES: Record<WorkspaceTab, { title: string; subtitle: string }> = {
-  triage: {
-    title: "Stock Triage",
-    subtitle: "Prioritized expiry, stockout, and slow-mover alerts",
-  },
-  promo: {
-    title: "Promo Studio",
-    subtitle: "Margin-safe WhatsApp broadcasts & printable countertop posters",
-  },
-  ingest: {
-    title: "Add Stock",
-    subtitle: "Scan register notes, import CSV spreadsheets, or log deliveries",
-  },
-  history: {
-    title: "Saved Promos",
-    subtitle: "Reprint posters or reshare previous neighborhood campaigns",
-  },
-};
-
-function BrandLogoMark() {
+function BrandEmblem() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-white shadow-xs"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#003820] text-white shadow-xs"
     >
       <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <rect x="2" y="2" width="5" height="5" rx="1.2" fill="#FFFFFF" />
-        <rect x="9" y="2" width="5" height="5" rx="1.2" fill="#10B981" />
-        <rect x="2" y="9" width="5" height="5" rx="1.2" fill="#A1A1AA" />
-        <rect x="9" y="9" width="5" height="5" rx="1.2" fill="#FFFFFF" />
+        <rect x="2" y="2" width="6" height="6" rx="2" fill="#9FF1BD" />
+        <rect x="10" y="2" width="6" height="6" rx="2" fill="#FFFFFF" />
+        <rect x="2" y="10" width="6" height="6" rx="2" fill="#FFFFFF" />
+        <circle cx="13" cy="13" r="3" fill="#9FF1BD" />
       </svg>
     </div>
   );
@@ -100,28 +84,31 @@ function WorkspaceSkeleton() {
     <div
       aria-busy="true"
       aria-label="Preparing store dashboard"
-      className="space-y-4"
+      className="space-y-6"
     >
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[1, 2, 3, 4].map((n) => (
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className="h-28 animate-pulse rounded-xl border border-zinc-200 bg-white p-4"
+            className="h-80 animate-pulse rounded-3xl bg-white p-6 shadow-xs ring-1 ring-[#E4E7F2] lg:col-span-4"
           >
-            <div className="h-3 w-20 rounded bg-zinc-200" />
-            <div className="mt-4 h-7 w-14 rounded bg-zinc-200" />
-            <div className="mt-3 h-2.5 w-28 rounded bg-zinc-100" />
+            <div className="h-4 w-36 rounded-full bg-[#EBEEF8]" />
+            <div className="mt-6 h-36 rounded-2xl bg-[#F1F3FE]" />
+            <div className="mt-5 h-10 rounded-full bg-[#EBEEF8]" />
           </div>
         ))}
       </div>
-      <div className="h-14 animate-pulse rounded-xl border border-zinc-200 bg-white p-4" />
-      <div className="h-72 animate-pulse rounded-xl border border-zinc-200 bg-white p-5">
-        <div className="h-4 w-44 rounded bg-zinc-200" />
-        <div className="mt-5 space-y-3">
-          {[1, 2, 3, 4].map((row) => (
-            <div key={row} className="h-11 rounded-lg bg-zinc-100" />
-          ))}
-        </div>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {[1, 2, 3].map((c) => (
+          <div
+            key={c}
+            className="h-64 animate-pulse rounded-3xl bg-white p-5 shadow-xs ring-1 ring-[#E4E7F2]"
+          >
+            <div className="h-4 w-28 rounded-full bg-[#EBEEF8]" />
+            <div className="mt-5 h-16 rounded-2xl bg-[#F1F3FE]" />
+            <div className="mt-6 h-9 rounded-full bg-[#EBEEF8]" />
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -283,33 +270,32 @@ export function ShopSenseWorkspace() {
         targetSelector: '[data-tour="shop-switcher"]',
         title: "1. Switch Neighborhood Store",
         description:
-          "Toggle between Grocery, Bakery, or Pharmacy presets anytime to see live expiry, stockout, and slow-stock alerts.",
+          "Jump between Grocery, Bakery, or Pharmacy presets anytime to explore live expiry, stockout, and slow-mover cards.",
         actionHint: "Switch store",
       },
       {
         id: "shelf-pulse",
         targetSelector: '[data-tour="health-cards"]',
-        title: "2. Monitor & Filter Risk",
+        title: "2. Visual Shelf Health & Spotlight",
         description:
-          "See expiring batches, stockout alerts, and locked working capital in real time. Click any card to filter the queue.",
-        actionHint: "Click to filter",
+          "See your live Shelf Health donut, capital-at-risk bars, and #1 urgent flash-deal spotlight at a single glance.",
+        actionHint: "Tap to filter",
       },
       {
         id: "launch-promo",
-        targetSelector:
-          '[data-tour="first-promo-btn"], [data-tour="first-promo-mobile"]',
-        title: "3. Launch AI Local Promos",
+        targetSelector: '[data-tour="first-promo-btn"]',
+        title: "3. Turn Risk Into Local Sales",
         description:
-          "Click Create Promo on any at-risk item to craft a margin-safe WhatsApp broadcast and printable countertop poster.",
+          "Tap Promo Studio on any card to craft a margin-safe WhatsApp broadcast and printable countertop shelf poster.",
         actionHint: "Click here!",
       },
       {
         id: "add-stock",
         targetSelector:
           '[data-tour="desktop-tab-ingest"], [data-tour="mobile-tab-ingest"]',
-        title: "4. Digitize Notes or CSVs",
+        title: "4. Scan Notes or Upload CSV",
         description:
-          "Paste rough register notes, attach a paper ledger photo, or upload a spreadsheet to update shelves in seconds.",
+          "Paste rough paper-register notes, attach a ledger photo, or upload a CSV to update your floor inventory in seconds.",
         actionHint: "Add stock",
       },
     ],
@@ -567,21 +553,17 @@ export function ShopSenseWorkspace() {
     notify("Saved promotion removed.");
   }
 
-  const urgentCount = (summary?.expiringCount ?? 0) + (summary?.stockoutRiskCount ?? 0);
-
   const tabs: Array<{
     id: WorkspaceTab;
     label: string;
     mobileLabel: string;
-    icon: typeof ListChecks;
-    badge?: number;
+    icon: typeof LayoutGrid;
   }> = [
     {
       id: "triage",
-      label: "Stock Triage",
-      mobileLabel: "Triage",
-      icon: ListChecks,
-      badge: urgentCount > 0 ? urgentCount : undefined,
+      label: "Shelf Pulse",
+      mobileLabel: "Pulse",
+      icon: LayoutGrid,
     },
     {
       id: "promo",
@@ -597,10 +579,9 @@ export function ShopSenseWorkspace() {
     },
     {
       id: "history",
-      label: "Saved Promos",
+      label: `Saved (${campaigns.length})`,
       mobileLabel: "Saved",
       icon: History,
-      badge: campaigns.length > 0 ? campaigns.length : undefined,
     },
   ];
 
@@ -608,9 +589,9 @@ export function ShopSenseWorkspace() {
     event: React.KeyboardEvent<HTMLButtonElement>,
     currentIndex: number,
   ) {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
-    const delta = event.key === "ArrowDown" ? 1 : -1;
+    const delta = event.key === "ArrowRight" ? 1 : -1;
     const nextIndex = (currentIndex + delta + tabs.length) % tabs.length;
     const nextTab = tabs[nextIndex];
     if (nextTab) {
@@ -619,75 +600,74 @@ export function ShopSenseWorkspace() {
     }
   }
 
-  const activeMeta = TAB_TITLES[activeTab];
-
   return (
-    <div className="flex min-h-screen bg-[#F7F7F8] pb-20 lg:pb-0">
-      {/* Desktop Left Sidebar Rail (Linear / shadcn-admin Architecture) */}
-      <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-zinc-200/90 bg-white lg:flex">
-        <div className="p-4">
-          {/* Brand Lockup */}
-          <div className="flex items-center gap-2.5 px-2 py-1">
-            <BrandLogoMark />
-            <div className="min-w-0">
-              <p className="text-sm font-bold tracking-tight text-zinc-950">
+    <div className="flex min-h-screen flex-col bg-[#F9F9FF] pb-24 lg:pb-8">
+      {/* Stitch Signature Floating Pill Header */}
+      <header className="no-print sticky top-0 z-40 px-3 pt-3 sm:px-5">
+        <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-3 rounded-full bg-white/95 px-4 shadow-[0_1px_8px_rgba(20,24,31,0.06),0_12px_24px_rgba(20,24,31,0.03)] ring-1 ring-[#E4E7F2]/80 backdrop-blur-xl sm:px-5">
+          {/* Brand */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <BrandEmblem />
+            <div className="flex items-center gap-2">
+              <span className="font-display text-lg font-extrabold tracking-tight text-[#003820]">
                 ShopSense
-              </p>
-              <p className="text-[11px] font-medium text-zinc-500">
-                Local Retail Copilot
-              </p>
+              </span>
+              <span className="hidden rounded-full bg-[#EBEEF8] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#404942] sm:inline-block">
+                AI Retail
+              </span>
             </div>
           </div>
 
-          {/* Store Switcher */}
-          <div className="mt-5">
-            <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-              Demo Store
-            </p>
-            <div
-              data-tour="shop-switcher"
-              role="group"
-              aria-label="Switch sample local store"
-              className="mt-1.5 grid grid-cols-3 gap-1 rounded-lg bg-zinc-100 p-1"
-            >
-              {PRESET_OPTIONS.map((preset) => {
-                const active = shop?.shopType === preset.key;
-                return (
-                  <button
-                    key={preset.key}
-                    type="button"
-                    disabled={seedingPreset !== null}
-                    onClick={() => handleLoadPreset(preset.key)}
-                    className={cn(
-                      "rounded-md py-1.5 text-[11px] font-semibold transition",
-                      active
-                        ? "bg-white text-zinc-950 shadow-xs"
-                        : "text-zinc-600 hover:text-zinc-950",
-                    )}
-                  >
-                    {seedingPreset === preset.key ? "..." : preset.label}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Centered Store Switcher (Desktop xl+) */}
+          <div
+            data-tour="shop-switcher"
+            role="group"
+            aria-label="Switch sample local store"
+            className="hidden items-center gap-1 rounded-full bg-[#EBEEF8] p-1 xl:flex"
+          >
+            {PRESET_OPTIONS.map((preset) => {
+              const active = shop?.shopType === preset.key;
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  disabled={seedingPreset !== null}
+                  onClick={() => handleLoadPreset(preset.key)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
+                    active
+                      ? "bg-white text-[#003820] shadow-xs"
+                      : "text-[#404942] hover:text-[#181C23]",
+                  )}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-[#146C43]"
+                    />
+                  )}
+                  <span>
+                    {seedingPreset === preset.key ? "..." : preset.shortStore}
+                  </span>
+                  <span className="text-[11px] font-normal text-[#707971]">
+                    ({preset.label})
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Primary Navigation */}
+          {/* Primary Pill Navigation (Desktop lg+) */}
           <nav
             aria-label="Primary workspace sections"
-            className="mt-6"
+            className="hidden rounded-full bg-[#F1F3FE] p-1 lg:flex"
           >
-            <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-              Workspace
-            </p>
             <div
               role="tablist"
-              aria-orientation="vertical"
               aria-label="ShopSense sections"
-              className="mt-1.5 space-y-1"
+              className="flex items-center gap-0.5"
             >
               {tabs.map((tab, index) => {
-                const Icon = tab.icon;
                 const selected = activeTab === tab.id;
                 return (
                   <button
@@ -704,337 +684,272 @@ export function ShopSenseWorkspace() {
                     onClick={() => setActiveTab(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, index)}
                     className={cn(
-                      "relative flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition",
+                      "rounded-full px-3.5 py-2 text-xs font-bold transition whitespace-nowrap",
                       selected
-                        ? "text-zinc-950"
-                        : "text-zinc-600 hover:bg-zinc-100/70 hover:text-zinc-950",
+                        ? "bg-[#0F5132] text-white shadow-xs"
+                        : "text-[#404942] hover:text-[#181C23]",
                     )}
                   >
-                    {selected && (
-                      <motion.span
-                        layoutId="sidebarNavIndicator"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                        className="absolute inset-0 rounded-lg bg-zinc-100 ring-1 ring-zinc-200/80"
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center gap-2.5">
-                      <Icon
-                        className={cn(
-                          "h-4 w-4",
-                          selected ? "text-emerald-700" : "text-zinc-500",
-                        )}
-                        aria-hidden="true"
-                      />
-                      {tab.label}
-                    </span>
-                    {tab.badge !== undefined && (
-                      <span
-                        className={cn(
-                          "relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold",
-                          tab.id === "triage"
-                            ? "bg-red-100 text-red-800"
-                            : "bg-zinc-200 text-zinc-800",
-                        )}
-                      >
-                        {tab.badge}
-                      </span>
-                    )}
+                    {tab.label}
                   </button>
                 );
               })}
             </div>
           </nav>
-        </div>
 
-        {/* Sidebar Footer: Active Store + Tour + Settings */}
-        <div className="border-t border-zinc-200/90 p-4 space-y-2.5">
-          {shop && (
-            <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-3">
-              <p className="truncate text-xs font-semibold text-zinc-950">
-                {shop.name}
-              </p>
-              <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-zinc-600">
-                <MapPin className="h-3 w-3 shrink-0 text-zinc-500" aria-hidden="true" />
-                {shop.locality}
-              </p>
-            </div>
-          )}
+          {/* Right Quick Actions */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab("ingest")}
+              className="hidden h-10 items-center gap-1.5 rounded-full bg-[#0F5132] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#146C43] sm:inline-flex"
+            >
+              <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>+ Scan Stock</span>
+            </button>
 
-          <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
+              aria-label="Open guided tour"
+              title="Quick Tour"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#404942] transition hover:bg-[#EBEEF8] hover:text-[#181C23]"
             >
-              <Compass className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-              Tour
+              <Compass className="h-5 w-5 text-[#0F5132]" aria-hidden="true" />
             </button>
+
             {shop && (
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-50"
+                aria-label="Open store settings"
+                title="Store Settings"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#404942] transition hover:bg-[#EBEEF8] hover:text-[#181C23]"
               >
-                <Settings className="h-3.5 w-3.5 text-zinc-700" aria-hidden="true" />
-                Rules
+                <Settings className="h-5 w-5" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
-      </aside>
 
-      {/* Right Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Sticky Top Utility Header */}
-        <header className="no-print sticky top-0 z-30 border-b border-zinc-200/90 bg-white/85 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {/* Mobile Brand / Desktop Page Title */}
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="lg:hidden">
-                <BrandLogoMark />
-              </div>
-              <div className="min-w-0">
-                <h1 className="truncate text-base font-semibold tracking-tight text-zinc-950">
-                  <span className="lg:hidden">ShopSense</span>
-                  <span className="hidden lg:inline">{activeMeta.title}</span>
-                </h1>
-                <p className="truncate text-xs text-zinc-600">
-                  <span className="lg:hidden">
-                    {shop ? shop.name : "Local Retail Copilot"}
-                  </span>
-                  <span className="hidden lg:inline">
-                    {activeMeta.subtitle}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {/* Right Actions */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setTourOpen(true)}
-                aria-label="Start interactive guided tour"
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 lg:hidden"
-              >
-                <Compass className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                Tour
-              </button>
-
-              {shop && (
-                <button
-                  type="button"
-                  onClick={() => setSettingsOpen(true)}
-                  aria-label="Open store settings"
-                  className="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white p-1.5 text-zinc-700 hover:bg-zinc-50 lg:hidden"
-                >
-                  <Settings className="h-4 w-4" aria-hidden="true" />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("ingest")}
-                className="hidden items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-800 sm:inline-flex"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add Stock
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile Store Preset Bar (< lg) */}
-          <div className="border-t border-zinc-100 bg-zinc-50/90 px-4 py-2 lg:hidden">
-            <div
-              data-tour="shop-switcher"
-              role="group"
-              aria-label="Switch sample local store"
-              className="mx-auto grid max-w-md grid-cols-3 gap-1 rounded-lg bg-zinc-200/70 p-0.5"
-            >
-              {PRESET_OPTIONS.map((preset) => {
-                const active = shop?.shopType === preset.key;
-                return (
-                  <button
-                    key={preset.key}
-                    type="button"
-                    disabled={seedingPreset !== null}
-                    onClick={() => handleLoadPreset(preset.key)}
-                    className={cn(
-                      "rounded-md py-1 text-xs font-semibold transition",
-                      active
-                        ? "bg-white text-zinc-950 shadow-2xs"
-                        : "text-zinc-600",
-                    )}
-                  >
-                    {seedingPreset === preset.key ? "..." : preset.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </header>
-
-        {/* Main Content Canvas */}
-        <main
-          id="main-content"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-6"
-        >
-          {/* Polite live notification toast */}
+        {/* Tablet & Mobile Store Switcher Pill (< xl) */}
+        <div className="mx-auto mt-2.5 max-w-md xl:hidden">
           <div
-            role="status"
-            aria-live="polite"
-            className={
-              statusMessage
-                ? "no-print mb-4 flex items-center justify-between rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-950"
-                : "sr-only"
-            }
+            data-tour="shop-switcher"
+            role="group"
+            aria-label="Switch sample local store"
+            className="grid grid-cols-3 gap-1 rounded-full bg-[#EBEEF8] p-1 shadow-2xs"
           >
-            <span>{statusMessage}</span>
-            {statusMessage && (
-              <button
-                type="button"
-                onClick={() => setStatusMessage("")}
-                className="ml-4 text-emerald-900 underline"
-              >
-                Dismiss
-              </button>
-            )}
+            {PRESET_OPTIONS.map((preset) => {
+              const active = shop?.shopType === preset.key;
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  disabled={seedingPreset !== null}
+                  onClick={() => handleLoadPreset(preset.key)}
+                  className={cn(
+                    "rounded-full py-1.5 text-xs font-bold transition",
+                    active
+                      ? "bg-white text-[#003820] shadow-xs"
+                      : "text-[#404942]",
+                  )}
+                >
+                  {seedingPreset === preset.key ? "..." : preset.label}
+                </button>
+              );
+            })}
           </div>
+        </div>
+      </header>
 
-          {errorBanner && (
-            <div
-              role="alert"
-              className="no-print mb-4 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-900"
-            >
-              <span>{errorBanner}</span>
-              <button
-                type="button"
-                onClick={() => setErrorBanner(null)}
-                className="ml-4 underline"
-              >
-                Close
-              </button>
+      {/* Main Content Container */}
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-[1380px] flex-1 px-4 pt-6 sm:px-6 lg:px-8"
+      >
+        {/* Live Store Header Context Row */}
+        {shop && (
+          <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#146C43] opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#146C43]" />
+              </span>
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#181C23]">
+                {activeTab === "triage"
+                  ? "Live Shelf Pulse"
+                  : activeTab === "promo"
+                    ? "Hyperlocal Promo Studio"
+                    : activeTab === "ingest"
+                      ? "Add & Scan Stock"
+                      : "Saved Neighborhood Deals"}
+              </h1>
+              <span className="hidden h-1.5 w-1.5 rounded-full bg-[#C0C9C0] sm:inline-block" />
+              <span className="text-xs font-semibold text-[#404942]">
+                {shop.name} &bull; {shop.locality}
+              </span>
             </div>
-          )}
 
-          {loading || !shop || !summary ? (
-            <WorkspaceSkeleton />
-          ) : (
-            <>
-              <div className="no-print">
-                <SummaryStrip
-                  summary={summary}
-                  currencySymbol={shop.currencySymbol}
-                  activeFilter={activeTab === "triage" ? statusFilter : "all"}
-                  onSelectFilter={(next) => {
-                    setActiveTab("triage");
-                    setStatusFilter(next);
-                  }}
+            <button
+              type="button"
+              onClick={() => setTourOpen(true)}
+              className="hidden items-center gap-1.5 rounded-full bg-[#E7F3EC] px-3.5 py-1.5 text-xs font-bold text-[#0F5132] transition hover:bg-[#9FF1BD]/60 sm:inline-flex"
+            >
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              Interactive Tour
+            </button>
+          </div>
+        )}
+
+        {/* Polite live notification toast */}
+        <div
+          role="status"
+          aria-live="polite"
+          className={
+            statusMessage
+              ? "no-print mb-5 flex items-center justify-between rounded-2xl bg-[#E7F3EC] px-4 py-3 text-xs font-bold text-[#003820] ring-1 ring-[#CEE8D8]"
+              : "sr-only"
+          }
+        >
+          <span>{statusMessage}</span>
+          {statusMessage && (
+            <button
+              type="button"
+              onClick={() => setStatusMessage("")}
+              className="ml-4 underline hover:text-[#146C43]"
+            >
+              Dismiss
+            </button>
+          )}
+        </div>
+
+        {errorBanner && (
+          <div
+            role="alert"
+            className="no-print mb-5 flex items-center justify-between rounded-2xl bg-[#FFDAD6] px-4 py-3 text-xs font-bold text-[#93000A]"
+          >
+            <span>{errorBanner}</span>
+            <button
+              type="button"
+              onClick={() => setErrorBanner(null)}
+              className="ml-4 underline"
+            >
+              Close
+            </button>
+          </div>
+        )}
+
+        {loading || !shop || !summary ? (
+          <WorkspaceSkeleton />
+        ) : (
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+          >
+            {activeTab === "triage" && (
+              <div
+                id="panel-triage"
+                role="tabpanel"
+                aria-labelledby="tab-triage"
+              >
+                <div className="no-print">
+                  <SummaryStrip
+                    summary={summary}
+                    currencySymbol={shop.currencySymbol}
+                    shop={shop}
+                    items={items}
+                    activeFilter={statusFilter}
+                    onSelectFilter={setStatusFilter}
+                    onLaunchSpotlightPromo={handlePromoteItem}
+                    onNotify={notify}
+                  />
+                </div>
+
+                <TriageQueue
+                  shop={shop}
+                  items={items}
+                  statusFilter={statusFilter}
+                  onStatusFilterChange={setStatusFilter}
+                  onPromoteItem={handlePromoteItem}
+                  onUpdateQuantity={handleUpdateQuantity}
+                  onDeleteItem={handleDeleteItem}
+                  onNotify={notify}
+                  latestCampaign={activeCampaign}
+                  onOpenPromoStudio={() => setActiveTab("promo")}
                 />
               </div>
+            )}
 
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
+            {activeTab === "promo" && (
+              <div id="panel-promo" role="tabpanel" aria-labelledby="tab-promo">
+                <PromoStudio
+                  shop={shop}
+                  items={items}
+                  preselectedItemId={preselectedItemId}
+                  activeCampaign={activeCampaign}
+                  onCampaignGenerated={handleCampaignGenerated}
+                  onNotify={notify}
+                />
+              </div>
+            )}
+
+            {activeTab === "ingest" && (
+              <div
+                id="panel-ingest"
+                role="tabpanel"
+                aria-labelledby="tab-ingest"
               >
-                {activeTab === "triage" && (
-                  <div
-                    id="panel-triage"
-                    role="tabpanel"
-                    aria-labelledby="tab-triage"
-                  >
-                    <TriageQueue
-                      shop={shop}
-                      items={items}
-                      statusFilter={statusFilter}
-                      onStatusFilterChange={setStatusFilter}
-                      onPromoteItem={handlePromoteItem}
-                      onUpdateQuantity={handleUpdateQuantity}
-                      onDeleteItem={handleDeleteItem}
-                      onNotify={notify}
-                    />
-                  </div>
-                )}
+                <InventoryManager
+                  shopId={shopId}
+                  currencySymbol={shop.currencySymbol}
+                  onAddItem={handleAddItem}
+                  onBulkImport={handleBulkImport}
+                  onNotify={notify}
+                />
+              </div>
+            )}
 
-                {activeTab === "promo" && (
-                  <div
-                    id="panel-promo"
-                    role="tabpanel"
-                    aria-labelledby="tab-promo"
-                  >
-                    <PromoStudio
-                      shop={shop}
-                      items={items}
-                      preselectedItemId={preselectedItemId}
-                      activeCampaign={activeCampaign}
-                      onCampaignGenerated={handleCampaignGenerated}
-                      onNotify={notify}
-                    />
-                  </div>
-                )}
+            {activeTab === "history" && (
+              <div
+                id="panel-history"
+                role="tabpanel"
+                aria-labelledby="tab-history"
+              >
+                <CampaignHistory
+                  shop={shop}
+                  campaigns={campaigns}
+                  onOpenCampaign={handleOpenCampaign}
+                  onDeleteCampaign={handleDeleteCampaign}
+                />
+              </div>
+            )}
 
-                {activeTab === "ingest" && (
-                  <div
-                    id="panel-ingest"
-                    role="tabpanel"
-                    aria-labelledby="tab-ingest"
-                  >
-                    <InventoryManager
-                      shopId={shopId}
-                      currencySymbol={shop.currencySymbol}
-                      onAddItem={handleAddItem}
-                      onBulkImport={handleBulkImport}
-                      onNotify={notify}
-                    />
-                  </div>
-                )}
+            <ShopSettingsModal
+              shop={shop}
+              open={settingsOpen}
+              onClose={() => setSettingsOpen(false)}
+              onSave={handleSaveSettings}
+            />
 
-                {activeTab === "history" && (
-                  <div
-                    id="panel-history"
-                    role="tabpanel"
-                    aria-labelledby="tab-history"
-                  >
-                    <CampaignHistory
-                      shop={shop}
-                      campaigns={campaigns}
-                      onOpenCampaign={handleOpenCampaign}
-                      onDeleteCampaign={handleDeleteCampaign}
-                    />
-                  </div>
-                )}
-              </motion.div>
+            <GuidedTour
+              steps={tourSteps}
+              open={tourOpen}
+              onClose={handleCloseTour}
+              onStepChange={handleTourStepChange}
+            />
+          </motion.div>
+        )}
+      </main>
 
-              <ShopSettingsModal
-                shop={shop}
-                open={settingsOpen}
-                onClose={() => setSettingsOpen(false)}
-                onSave={handleSaveSettings}
-              />
-
-              <GuidedTour
-                steps={tourSteps}
-                open={tourOpen}
-                onClose={handleCloseTour}
-                onStepChange={handleTourStepChange}
-              />
-            </>
-          )}
-        </main>
-      </div>
-
-      {/* Mobile Bottom Navigation Bar (< lg) */}
+      {/* Floating Frosted Mobile Bottom Navigation Pill (< lg) */}
       <nav
         aria-label="Mobile navigation"
-        className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur-lg lg:hidden"
+        className="no-print fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-md rounded-full bg-white/95 p-1.5 shadow-[0_8px_30px_rgba(20,24,31,0.14)] ring-1 ring-[#E4E7F2] backdrop-blur-xl lg:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+        <div className="grid grid-cols-4 gap-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -1048,22 +963,32 @@ export function ShopSenseWorkspace() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-semibold transition",
+                  "flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-bold transition",
                   active
-                    ? "bg-zinc-950 text-white"
-                    : "text-zinc-600 hover:bg-zinc-100",
+                    ? "bg-[#0F5132] text-white shadow-xs"
+                    : "text-[#404942] hover:bg-[#F1F3FE]",
                 )}
               >
-                <Icon
-                  className={cn("h-4 w-4", active && "text-emerald-400")}
-                  aria-hidden="true"
-                />
+                <Icon className="h-4 w-4" aria-hidden="true" />
                 <span>{tab.mobileLabel}</span>
               </button>
             );
           })}
         </div>
       </nav>
+
+      {/* Clean Minimal Footer */}
+      <footer className="no-print mt-12 hidden border-t border-[#EBEEF8] bg-white/70 py-5 lg:block">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between px-8 text-xs text-[#404942]">
+          <span className="font-display font-bold text-[#003820]">
+            ShopSense{" "}
+            <span className="font-sans font-normal text-[#404942]">
+              &middot; Neighborhood Retail Shelf Triage &amp; Local Promo Studio
+            </span>
+          </span>
+          <span>Built for independent local merchants</span>
+        </div>
+      </footer>
     </div>
   );
 }

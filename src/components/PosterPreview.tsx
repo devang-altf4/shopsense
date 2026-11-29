@@ -115,35 +115,35 @@ export function PosterPreview({ campaign, shop, onNotify }: PosterPreviewProps) 
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Left 6 cols: Authentic WhatsApp Broadcast & Status Kit */}
+      {/* Left 6 cols: WhatsApp Broadcast & Status */}
       <div className="space-y-4 lg:col-span-6">
-        <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between gap-2 bg-[#075E54] px-4 py-3 text-white">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 font-mono text-xs font-bold text-white">
+        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80">
+          <div className="flex items-center justify-between gap-2 bg-[#075E54] px-5 py-3.5 text-white">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#9FF1BD] font-display text-sm font-extrabold text-[#003820]">
                 {shop.name.slice(0, 1).toUpperCase()}
               </div>
               <div>
-                <h3 className="text-xs font-semibold leading-tight">
-                  WhatsApp Broadcast Preview
+                <h3 className="font-display text-sm font-bold leading-tight">
+                  WhatsApp Neighborhood Broadcast
                 </h3>
                 <p className="text-[11px] text-emerald-100">
-                  {shop.name} &middot; {campaign.language}
+                  {shop.name} &bull; {campaign.language}
                 </p>
               </div>
             </div>
-            <span className="rounded bg-white/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase">
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase">
               Ready
             </span>
           </div>
 
-          <div className="bg-[#EFEAE2] p-4">
-            <div className="ml-auto max-w-md rounded-xl rounded-tr-xs bg-[#D9FDD3] p-3.5 shadow-xs ring-1 ring-black/5">
-              <p className="text-sm leading-relaxed whitespace-pre-line text-zinc-900">
+          <div className="bg-[#EFEAE2] p-5">
+            <div className="ml-auto max-w-md rounded-2xl rounded-tr-xs bg-[#D9FDD3] p-4 shadow-xs ring-1 ring-black/5">
+              <p className="text-sm leading-relaxed whitespace-pre-line text-[#181C23]">
                 {campaign.promo.whatsappBroadcast}
               </p>
-              <div className="mt-1.5 flex items-center justify-end gap-1 text-[10px] font-medium text-zinc-600">
-                <span>Now</span>
+              <div className="mt-2 flex items-center justify-end gap-1 text-[10px] font-semibold text-[#404942]">
+                <span>Just now</span>
                 <CheckCheck
                   className="h-3.5 w-3.5 text-sky-600"
                   aria-hidden="true"
@@ -152,29 +152,27 @@ export function PosterPreview({ campaign, shop, onNotify }: PosterPreviewProps) 
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 bg-white p-3.5">
+          <div className="flex flex-wrap items-center gap-2.5 bg-white p-4">
             <button
               type="button"
               onClick={() =>
                 copyText("WhatsApp Broadcast", campaign.promo.whatsappBroadcast)
               }
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0F5132] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#146C43]"
             >
               {copiedField === "WhatsApp Broadcast" ? (
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {copiedField === "WhatsApp Broadcast"
-                ? "Copied"
-                : "Copy Message"}
+              {copiedField === "WhatsApp Broadcast" ? "Copied" : "Copy Message"}
             </button>
 
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#003820] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#0F5132]"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
               Open in WhatsApp
@@ -183,10 +181,9 @@ export function PosterPreview({ campaign, shop, onNotify }: PosterPreviewProps) 
           </div>
         </div>
 
-        {/* Status Caption */}
-        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="rounded-3xl bg-white p-5 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-zinc-900">
+            <h3 className="font-display text-sm font-bold text-[#181C23]">
               WhatsApp Status Caption
             </h3>
             <button
@@ -194,11 +191,11 @@ export function PosterPreview({ campaign, shop, onNotify }: PosterPreviewProps) 
               onClick={() =>
                 copyText("WhatsApp Status", campaign.promo.whatsappStatus)
               }
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-100"
+              className="inline-flex items-center gap-1 rounded-full bg-[#EBEEF8] px-3 py-1 text-xs font-bold text-[#181C23] hover:bg-[#DFE2EC]"
             >
               {copiedField === "WhatsApp Status" ? (
                 <Check
-                  className="h-3 w-3 text-emerald-700"
+                  className="h-3 w-3 text-[#146C43]"
                   aria-hidden="true"
                 />
               ) : (
@@ -207,46 +204,45 @@ export function PosterPreview({ campaign, shop, onNotify }: PosterPreviewProps) 
               {copiedField === "WhatsApp Status" ? "Copied" : "Copy"}
             </button>
           </div>
-          <p className="mt-2 rounded-lg border border-zinc-100 bg-zinc-50 p-3 text-xs leading-relaxed font-medium text-zinc-800">
+          <p className="mt-2.5 rounded-2xl bg-[#F1F3FE] p-3.5 text-xs leading-relaxed font-medium text-[#181C23]">
             {campaign.promo.whatsappStatus}
           </p>
         </div>
 
-        {/* Merchandising Rationale */}
-        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900">
+        <div className="rounded-3xl bg-white p-5 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80">
+          <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#181C23]">
             <Sparkles
-              className="h-3.5 w-3.5 text-emerald-700"
+              className="h-4 w-4 text-[#0F5132]"
               aria-hidden="true"
             />
-            Merchandising Strategy
+            Why This Offer Works
           </h3>
-          <p className="mt-1.5 text-xs leading-relaxed text-zinc-700">
+          <p className="mt-1.5 text-xs leading-relaxed text-[#404942]">
             {campaign.promo.bundleRationale}
           </p>
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-800">
-            <Clock className="h-3 w-3 text-zinc-600" aria-hidden="true" />
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#E7F3EC] px-3 py-1 text-[11px] font-bold text-[#0F5132]">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             Best send window: {campaign.promo.bestSendWindow}
           </p>
         </div>
       </div>
 
-      {/* Right 6 cols: Dotted Studio Canvas + Print-Ready Countertop Poster */}
-      <div className="flex flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:col-span-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/80 px-4 py-3">
+      {/* Right 6 cols: Print-Ready Countertop Poster */}
+      <div className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80 lg:col-span-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEEF8] px-5 py-4">
           <div>
-            <h3 className="text-xs font-semibold text-zinc-950">
-              In-Store Shelf Poster (A4 / Countertop)
+            <h3 className="font-display text-sm font-bold text-[#181C23]">
+              In-Store Countertop Standee (A4)
             </h3>
-            <p className="text-[11px] text-zinc-600">
-              High-contrast print layout ready for your counter
+            <p className="text-xs text-[#404942]">
+              Ready to print or share as an image
             </p>
           </div>
-          <div className="no-print flex items-center gap-1.5">
+          <div className="no-print flex items-center gap-2">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-900 hover:bg-zinc-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#EBEEF8] px-3.5 py-1.5 text-xs font-bold text-[#181C23] hover:bg-[#DFE2EC]"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print
@@ -255,70 +251,70 @@ export function PosterPreview({ campaign, shop, onNotify }: PosterPreviewProps) 
               type="button"
               onClick={handleDownloadPng}
               disabled={downloadingPng}
-              className="inline-flex items-center gap-1 rounded-lg bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0F5132] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#146C43] disabled:opacity-60"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              {downloadingPng ? "Rendering..." : "PNG"}
+              {downloadingPng ? "Preparing..." : "Download PNG"}
             </button>
           </div>
         </div>
 
-        <div className="bg-studio-dots flex flex-1 items-center justify-center p-4 sm:p-6">
+        <div className="bg-studio-dots flex flex-1 items-center justify-center p-5 sm:p-7">
           <article
             id="printable-store-poster"
             aria-label="Printable in-store promotional poster"
-            className="w-full max-w-md overflow-hidden rounded-2xl border-2 border-zinc-950 bg-white shadow-xl"
+            className="w-full max-w-md overflow-hidden rounded-3xl border-[3px] border-[#003820] bg-white shadow-xl"
           >
-            <div className="bg-zinc-950 px-5 py-5 text-white">
-              <span className="inline-block rounded bg-amber-400 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-950">
+            <div className="bg-[#003820] px-6 py-5 text-white">
+              <span className="inline-block rounded-full bg-[#9FF1BD] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#003820]">
                 {campaign.promo.badgeText}
               </span>
-              <p className="mt-3 text-lg font-bold tracking-tight">
+              <p className="mt-3 font-display text-xl font-extrabold tracking-tight">
                 {shop.name}
               </p>
-              <p className="mt-0.5 text-xs text-zinc-300">
-                {shop.locality} &middot; {shop.pickupHours}
+              <p className="mt-0.5 text-xs text-[#95D4AC]">
+                {shop.locality} &bull; {shop.pickupHours}
               </p>
             </div>
 
-            <div className="px-5 py-6 text-center">
-              <h4 className="text-2xl font-extrabold uppercase leading-tight tracking-tight text-zinc-950">
+            <div className="px-6 py-6 text-center">
+              <h4 className="font-display text-2xl font-extrabold uppercase leading-tight tracking-tight text-[#181C23]">
                 {campaign.promo.posterHeadline}
               </h4>
-              <p className="mt-1.5 text-xs font-medium text-zinc-700">
+              <p className="mt-1.5 text-xs font-medium text-[#404942]">
                 {campaign.promo.posterSubheadline}
               </p>
 
-              <div className="mt-5 rounded-xl border-2 border-emerald-700 bg-emerald-50/80 px-4 py-4">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-900">
+              <div className="mt-5 rounded-2xl border-2 border-[#0F5132] bg-[#E7F3EC] px-4 py-5">
+                <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#005230]">
                   Save {campaign.discountPercent}% ({savingsStr} Off)
                 </p>
-                <p className="mt-1 font-mono text-5xl font-extrabold tracking-tight tabular-nums text-emerald-800">
+                <p className="mt-1 font-display text-5xl font-extrabold tracking-tight tabular-nums text-[#003820]">
                   {offerStr}
                 </p>
-                <p className="mt-1 font-mono text-sm font-semibold text-zinc-600 line-through">
+                <p className="mt-1 text-sm font-bold text-[#404942] line-through">
                   MRP {originalStr}
                 </p>
               </div>
 
               <div className="mt-4">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#5B645E]">
                   {campaign.mode === "bundle"
                     ? "Neighborhood Combo Pack"
                     : "In-Store Offer"}
                 </p>
-                <p className="mt-1 text-sm font-bold text-zinc-950">
+                <p className="mt-1 font-display text-base font-bold text-[#181C23]">
                   {campaign.itemNames.join(" + ")}
                 </p>
               </div>
 
-              <div className="mt-5 rounded-xl border border-amber-400 bg-amber-50 px-3.5 py-3 text-amber-950">
-                <p className="text-xs font-bold">
+              <div className="mt-5 rounded-2xl bg-[#FEF3C7] px-4 py-3 text-[#78350F] ring-1 ring-[#FDE68A]">
+                <p className="text-xs font-extrabold">
                   {campaign.promo.posterCallout}
                 </p>
-                <p className="mt-1 font-mono text-[11px] font-medium text-amber-900">
+                <p className="mt-1 text-[11px] font-semibold text-[#92400E]">
                   Valid until {formatShortDate(campaign.validUntil)}
-                  {shop.whatsappNumber ? ` · ${shop.whatsappNumber}` : ""}
+                  {shop.whatsappNumber ? ` • ${shop.whatsappNumber}` : ""}
                 </p>
               </div>
             </div>

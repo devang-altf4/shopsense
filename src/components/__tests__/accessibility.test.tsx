@@ -79,8 +79,12 @@ function InteractiveTriageHarness() {
       <SummaryStrip
         summary={summary}
         currencySymbol="₹"
+        shop={sampleShop}
+        items={triaged}
         activeFilter={filter}
         onSelectFilter={setFilter}
+        onLaunchSpotlightPromo={vi.fn()}
+        onNotify={vi.fn()}
       />
       <TriageQueue
         shop={sampleShop}
@@ -103,10 +107,10 @@ describe("UI components, guided tour, and WCAG accessibility compliance", () => 
 
     await assertNoAxeViolations(container);
 
-    // Filter via Stockout pill
-    const stockoutBtn = screen.getByRole("button", { name: /^Stockout \(/i });
-    await user.click(stockoutBtn);
-    expect(stockoutBtn).toHaveAttribute("aria-pressed", "true");
+    // Filter via Low Stock pill
+    const lowStockBtn = screen.getByRole("button", { name: /^Low Stock \(/i });
+    await user.click(lowStockBtn);
+    expect(lowStockBtn).toHaveAttribute("aria-pressed", "true");
 
     // Reset filter and search
     await user.click(screen.getByRole("button", { name: /^All /i }));
