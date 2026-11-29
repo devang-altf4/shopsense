@@ -47,7 +47,6 @@ export function SummaryStrip({
 }: SummaryStripProps) {
   const total = Math.max(summary.totalSkus, 1);
 
-  // Weighted Shelf Health Score (0-100) derived strictly from live triage counts
   const healthScore =
     summary.totalSkus === 0
       ? 100
@@ -67,16 +66,16 @@ export function SummaryStrip({
         ? "Needs Attention"
         : "Action Needed";
 
-  // SVG Donut Arc segments
+  // Apple System Colors for the Radial Ring
   const rawSegments: Array<{
     id: TriageStatus;
     count: number;
     color: string;
   }> = [
-    { id: "healthy", count: summary.healthyCount, color: "#146C43" },
-    { id: "stockout_risk", count: summary.stockoutRiskCount, color: "#D97706" },
-    { id: "expiring_soon", count: summary.expiringCount, color: "#BA1A1A" },
-    { id: "dead_stock", count: summary.deadStockCount, color: "#6D28D9" },
+    { id: "healthy", count: summary.healthyCount, color: "#34C759" },
+    { id: "stockout_risk", count: summary.stockoutRiskCount, color: "#FF9500" },
+    { id: "expiring_soon", count: summary.expiringCount, color: "#FF3B30" },
+    { id: "dead_stock", count: summary.deadStockCount, color: "#5856D6" },
   ];
 
   const gap = 5;
@@ -93,7 +92,6 @@ export function SummaryStrip({
       return { ...seg, length, offset };
     });
 
-  // Working capital exposure totals
   const totalExposure = round2(
     summary.expiryCapitalAtRisk + summary.deadStockCapitalTiedUp,
   );
@@ -102,23 +100,23 @@ export function SummaryStrip({
       ? round2((totalExposure / summary.totalRetailValue) * 100)
       : 0;
 
-  const maxBarBase = Math.max(
-    summary.totalRetailValue,
-    totalExposure,
-    1,
-  );
+  const maxBarBase = Math.max(summary.totalRetailValue, totalExposure, 1);
   const expiryBarPct = Math.min(
     100,
     Math.max(
       summary.expiryCapitalAtRisk > 0 ? 12 : 0,
-      Math.round((summary.expiryCapitalAtRisk / Math.max(totalExposure, 1)) * 100),
+      Math.round(
+        (summary.expiryCapitalAtRisk / Math.max(totalExposure, 1)) * 100,
+      ),
     ),
   );
   const slowBarPct = Math.min(
     100,
     Math.max(
       summary.deadStockCapitalTiedUp > 0 ? 12 : 0,
-      Math.round((summary.deadStockCapitalTiedUp / Math.max(totalExposure, 1)) * 100),
+      Math.round(
+        (summary.deadStockCapitalTiedUp / Math.max(totalExposure, 1)) * 100,
+      ),
     ),
   );
   const healthyRetailEstimate = Math.max(
@@ -130,7 +128,6 @@ export function SummaryStrip({
     Math.max(12, Math.round((healthyRetailEstimate / maxBarBase) * 100)),
   );
 
-  // Pick #1 priority promotable item for the Deep Forest Spotlight card
   const spotlightItem =
     items.find((i) => i.status === "expiring_soon") ??
     items.find((i) => i.status === "dead_stock") ??
@@ -171,7 +168,7 @@ export function SummaryStrip({
       await navigator.clipboard.writeText(text);
       onNotify?.("Supplier restock list copied for WhatsApp.");
     } catch {
-      onNotify?.("Clipboard unavailable. Use Export Reorder List instead.");
+      onNotify?.("Clipboard unavailable. Use Reorder CSV instead.");
     }
   }
 
@@ -185,25 +182,25 @@ export function SummaryStrip({
       id: "expiring_soon",
       count: summary.expiringCount,
       label: "Expiring Soon",
-      dot: "bg-[#BA1A1A]",
+      dot: "bg-[#FF3B30]",
     },
     {
       id: "stockout_risk",
       count: summary.stockoutRiskCount,
       label: "Low Stock",
-      dot: "bg-[#D97706]",
+      dot: "bg-[#FF9500]",
     },
     {
       id: "dead_stock",
       count: summary.deadStockCount,
       label: "Slow Movers",
-      dot: "bg-[#6D28D9]",
+      dot: "bg-[#5856D6]",
     },
     {
       id: "healthy",
       count: summary.healthyCount,
       label: "Healthy",
-      dot: "bg-[#146C43]",
+      dot: "bg-[#34C759]",
     },
   ];
 
@@ -218,23 +215,25 @@ export function SummaryStrip({
       </h2>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
-        {/* BENTO CARD 1: Radial Donut Shelf Health Gauge (4 cols) */}
-        <article className="flex flex-col justify-between rounded-3xl bg-white p-6 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80 transition-shadow hover:shadow-[0_6px_22px_rgba(20,24,31,0.07)] lg:col-span-4">
+        {/* BENTO CARD 1: Apple Fitness-Style Radial Donut Gauge (4 cols) */}
+        <article
+          data-tour="donut-card"
+          className="flex flex-col justify-between rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05] transition-shadow hover:shadow-[0_8px_28px_rgba(0,0,0,0.07)] lg:col-span-4"
+        >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="font-display text-lg font-bold tracking-tight text-[#181C23]">
+              <h3 className="font-display text-lg font-bold tracking-tight text-[#1D1D1F]">
                 Shelf Health Score
               </h3>
-              <p className="text-xs text-[#404942]">
-                Live shelf readiness across {summary.totalSkus} SKUs
+              <p className="text-xs text-[#6E6E73]">
+                Live status across {summary.totalSkus} items
               </p>
             </div>
-            <span className="rounded-full bg-[#9FF1BD] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#005230]">
+            <span className="rounded-full bg-[#E8F8EE] px-2.5 py-1 text-[11px] font-bold text-[#1B7A37]">
               Live
             </span>
           </div>
 
-          {/* Radial Donut SVG */}
           <div className="relative my-3 flex items-center justify-center py-2">
             <svg
               className="h-44 w-44 -rotate-90"
@@ -247,7 +246,7 @@ export function SummaryStrip({
                 cy="80"
                 r={RING_RADIUS}
                 fill="none"
-                stroke="#EBEEF8"
+                stroke="#F2F2F7"
                 strokeWidth="14"
               />
               {donutArcs.map((arc) => (
@@ -270,15 +269,14 @@ export function SummaryStrip({
               <AnimatedNumber
                 value={healthScore}
                 suffix="%"
-                className="font-display text-4xl font-extrabold tracking-tight tabular-nums text-[#181C23]"
+                className="font-display text-4xl font-bold tracking-tight tabular-nums text-[#1D1D1F]"
               />
-              <span className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#146C43]">
+              <span className="mt-0.5 text-[11px] font-semibold tracking-wide text-[#6E6E73]">
                 {healthLabel}
               </span>
             </div>
           </div>
 
-          {/* Interactive 2x2 Breakdown Quad */}
           <div className="grid grid-cols-2 gap-2.5 pt-1">
             {quadItems.map((q) => {
               const selected = activeFilter === q.id;
@@ -289,10 +287,10 @@ export function SummaryStrip({
                     className={cn("h-2.5 w-2.5 shrink-0 rounded-full", q.dot)}
                   />
                   <div className="min-w-0 text-left">
-                    <p className="font-display text-sm font-bold leading-tight tabular-nums text-[#181C23]">
+                    <p className="font-display text-sm font-bold leading-tight tabular-nums text-[#1D1D1F]">
                       {q.count} {q.count === 1 ? "Item" : "Items"}
                     </p>
-                    <p className="truncate text-[11px] font-medium text-[#404942]">
+                    <p className="truncate text-[11px] font-medium text-[#6E6E73]">
                       {q.label}
                     </p>
                   </div>
@@ -309,8 +307,8 @@ export function SummaryStrip({
                     className={cn(
                       "flex items-center gap-2.5 rounded-2xl p-2.5 transition",
                       selected
-                        ? "bg-[#E7F3EC] ring-2 ring-[#0F5132]"
-                        : "bg-[#F1F3FE] hover:bg-[#E5E8F2]",
+                        ? "bg-[#EBF4FF] ring-2 ring-[#0071E3]"
+                        : "bg-[#F5F5F7] hover:bg-[#EBEBF0]",
                     )}
                   >
                     {content}
@@ -321,7 +319,7 @@ export function SummaryStrip({
               return (
                 <div
                   key={q.id}
-                  className="flex items-center gap-2.5 rounded-2xl bg-[#F1F3FE] p-2.5"
+                  className="flex items-center gap-2.5 rounded-2xl bg-[#F5F5F7] p-2.5"
                 >
                   {content}
                 </div>
@@ -330,19 +328,22 @@ export function SummaryStrip({
           </div>
         </article>
 
-        {/* BENTO CARD 2: Working Capital Exposure Bars (4 cols) */}
-        <article className="flex flex-col justify-between rounded-3xl bg-white p-6 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80 transition-shadow hover:shadow-[0_6px_22px_rgba(20,24,31,0.07)] lg:col-span-4">
+        {/* BENTO CARD 2: Apple Card-Style Working Capital Exposure (4 cols) */}
+        <article
+          data-tour="exposure-card"
+          className="flex flex-col justify-between rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05] transition-shadow hover:shadow-[0_8px_28px_rgba(0,0,0,0.07)] lg:col-span-4"
+        >
           <div>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#5B645E]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                   Working Capital
                 </p>
-                <h3 className="font-display text-lg font-bold tracking-tight text-[#181C23]">
+                <h3 className="font-display text-lg font-bold tracking-tight text-[#1D1D1F]">
                   Exposure Overview
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFDAD6] px-2.5 py-1 text-[11px] font-bold text-[#93000A]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFE5E5] px-2.5 py-1 text-[11px] font-bold text-[#C4121A]">
                 <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                 {totalExposure > 0 ? "At Risk" : "Clear"}
               </span>
@@ -352,36 +353,35 @@ export function SummaryStrip({
               <AnimatedNumber
                 value={totalExposure}
                 prefix={currencySymbol}
-                className="font-display text-3xl font-extrabold tracking-tight tabular-nums text-[#181C23]"
+                className="font-display text-3xl font-bold tracking-tight tabular-nums text-[#1D1D1F]"
               />
-              <span className="text-xs font-semibold text-[#BA1A1A]">
+              <span className="text-xs font-semibold text-[#C4121A]">
                 {exposurePercent}% of floor value
               </span>
             </div>
 
-            {/* 3 Visual Horizontal Bars */}
             <div className="mt-5 space-y-4">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-semibold text-[#181C23]">
-                    <span className="h-2 w-2 rounded-full bg-[#BA1A1A]" />
+                  <span className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
+                    <span className="h-2 w-2 rounded-full bg-[#FF3B30]" />
                     Expiry Risk
                   </span>
-                  <span className="font-bold tabular-nums text-[#181C23]">
+                  <span className="font-bold tabular-nums text-[#1D1D1F]">
                     {formatMoney(summary.expiryCapitalAtRisk, currencySymbol)}
                   </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EBEEF8]">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F2F2F7]">
                   <div
                     style={{ width: `${expiryBarPct}%` }}
-                    className="h-full rounded-full bg-[#BA1A1A] transition-all duration-500"
+                    className="h-full rounded-full bg-[#FF3B30] transition-all duration-500"
                   />
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="rounded-full bg-[#FFDAD6]/70 px-2 py-0.5 font-semibold text-[#93000A]">
-                    Clear with flash offer
+                  <span className="rounded-full bg-[#FFE5E5] px-2 py-0.5 font-semibold text-[#C4121A]">
+                    Clear with flash deal
                   </span>
-                  <span className="font-medium text-[#404942]">
+                  <span className="font-medium text-[#6E6E73]">
                     {summary.expiringCount} perishable SKU
                     {summary.expiringCount === 1 ? "" : "s"}
                   </span>
@@ -390,25 +390,25 @@ export function SummaryStrip({
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-semibold text-[#181C23]">
-                    <span className="h-2 w-2 rounded-full bg-[#6D28D9]" />
+                  <span className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
+                    <span className="h-2 w-2 rounded-full bg-[#5856D6]" />
                     Slow / Idle Stock
                   </span>
-                  <span className="font-bold tabular-nums text-[#181C23]">
+                  <span className="font-bold tabular-nums text-[#1D1D1F]">
                     {formatMoney(summary.deadStockCapitalTiedUp, currencySymbol)}
                   </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EBEEF8]">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F2F2F7]">
                   <div
                     style={{ width: `${slowBarPct}%` }}
-                    className="h-full rounded-full bg-[#6D28D9] transition-all duration-500"
+                    className="h-full rounded-full bg-[#5856D6] transition-all duration-500"
                   />
                 </div>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="rounded-full bg-[#EBEEF8] px-2 py-0.5 font-semibold text-[#404942]">
-                    Bundle with fast-movers
+                  <span className="rounded-full bg-[#EEF0FF] px-2 py-0.5 font-semibold text-[#4338CA]">
+                    Bundle with bestsellers
                   </span>
-                  <span className="font-medium text-[#404942]">
+                  <span className="font-medium text-[#6E6E73]">
                     {summary.deadStockCount} slow SKU
                     {summary.deadStockCount === 1 ? "" : "s"}
                   </span>
@@ -417,30 +417,30 @@ export function SummaryStrip({
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-semibold text-[#181C23]">
-                    <span className="h-2 w-2 rounded-full bg-[#146C43]" />
+                  <span className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
+                    <span className="h-2 w-2 rounded-full bg-[#34C759]" />
                     Active Floor Value
                   </span>
-                  <span className="font-bold tabular-nums text-[#146C43]">
+                  <span className="font-bold tabular-nums text-[#1B7A37]">
                     {formatMoney(healthyRetailEstimate, currencySymbol)}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#EBEEF8]">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#F2F2F7]">
                   <div
                     style={{ width: `${safeBarPct}%` }}
-                    className="h-full rounded-full bg-[#146C43] transition-all duration-500"
+                    className="h-full rounded-full bg-[#34C759] transition-all duration-500"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#EBEEF8] pt-4">
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#F2F2F7] pt-4">
             <button
               type="button"
               disabled={reorderCount === 0 || items.length === 0}
               onClick={handleExportReorder}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#EBEEF8] px-3.5 py-2 text-xs font-bold text-[#181C23] transition hover:bg-[#DFE2EC] disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#F2F2F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] transition hover:bg-[#E5E5EA] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Reorder CSV ({reorderCount})
@@ -450,7 +450,7 @@ export function SummaryStrip({
                 type="button"
                 disabled={reorderCount === 0 || items.length === 0}
                 onClick={handleCopyReorderWhatsApp}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0F5132] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#146C43] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#3A3A3C] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 WhatsApp
@@ -459,22 +459,28 @@ export function SummaryStrip({
           </div>
         </article>
 
-        {/* BENTO CARD 3: Deep Botanical Forest Hero Spotlight Card (4 cols) */}
-        <article className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#003820] p-6 text-white shadow-[0_8px_28px_rgba(0,56,32,0.22)] lg:col-span-4">
+        {/* BENTO CARD 3: Apple Space-Black Titanium Spotlight Card (4 cols) */}
+        <article
+          data-tour="spotlight-card"
+          className="relative flex flex-col justify-between overflow-hidden rounded-[28px] bg-[#1D1D1F] p-6 text-white shadow-[0_12px_36px_rgba(0,0,0,0.16)] lg:col-span-4"
+        >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#9FF1BD]/15 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#0071E3]/25 blur-3xl"
           />
 
           <div className="relative z-10">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F5132] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#95D4AC]">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#F5F5F7]">
+                <Sparkles
+                  className="h-3.5 w-3.5 text-[#2997FF]"
+                  aria-hidden="true"
+                />
                 Top Priority Promo
               </span>
               {spotlightItem?.daysToExpiry !== null &&
                 spotlightItem?.daysToExpiry !== undefined && (
-                  <span className="rounded-full bg-[#FFB4A5] px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#3E0500]">
+                  <span className="rounded-full bg-[#FF453A]/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#FF6961] ring-1 ring-[#FF453A]/40">
                     {spotlightItem.daysToExpiry <= 0
                       ? "DUE TODAY"
                       : `${spotlightItem.daysToExpiry} DAYS LEFT`}
@@ -485,38 +491,40 @@ export function SummaryStrip({
             {spotlightItem ? (
               <>
                 <div className="mt-5 flex items-center gap-3.5">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0F5132] text-[#B0F1C7]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-white">
                     <Package className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="truncate font-display text-xl font-bold leading-snug text-white">
                       {spotlightItem.name}
                     </h3>
-                    <p className="truncate text-xs font-medium text-[#95D4AC]">
+                    <p className="truncate text-xs font-medium text-[#A1A1A6]">
                       {spotlightItem.category} &bull; {spotlightItem.quantity}{" "}
                       {spotlightItem.unit} on shelf
                     </p>
                   </div>
                 </div>
 
-                {/* Inset Frosted Discount Panel */}
-                <div className="mt-5 rounded-2xl bg-[#0F5132]/85 p-4 ring-1 ring-white/10">
+                <div className="mt-5 rounded-2xl bg-white/[0.08] p-4 ring-1 ring-white/10 backdrop-blur-md">
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-base font-medium text-[#95D4AC] line-through">
+                      <span className="text-base font-medium text-[#A1A1A6] line-through">
                         {formatMoney(spotlightItem.sellingPrice, currencySymbol)}
                       </span>
-                      <span className="font-display text-3xl font-extrabold tabular-nums text-white">
+                      <span className="font-display text-3xl font-bold tabular-nums text-white">
                         {formatMoney(spotlightOfferPrice, currencySymbol)}
                       </span>
                     </div>
-                    <span className="rounded-full bg-[#9FF1BD] px-2.5 py-1 text-xs font-extrabold text-[#005230]">
+                    <span className="rounded-full bg-[#30D158]/20 px-2.5 py-1 text-xs font-bold text-[#30D158] ring-1 ring-[#30D158]/35">
                       -{spotlightDiscount}% Off
                     </span>
                   </div>
 
-                  <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#B0F1C7]">
-                    <TrendingUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[#D1D1D6]">
+                    <TrendingUp
+                      className="h-4 w-4 shrink-0 text-[#30D158]"
+                      aria-hidden="true"
+                    />
                     <span>
                       {formatMoney(spotlightRecoverable, currencySymbol)}{" "}
                       recoverable cash vs waste
@@ -525,7 +533,7 @@ export function SummaryStrip({
                 </div>
               </>
             ) : (
-              <div className="mt-8 rounded-2xl bg-[#0F5132]/70 p-4 text-sm text-[#B0F1C7]">
+              <div className="mt-8 rounded-2xl bg-white/10 p-4 text-sm text-[#D1D1D6]">
                 Add products to unlock instant flash-deal spotlights.
               </div>
             )}
@@ -538,13 +546,13 @@ export function SummaryStrip({
               onClick={() =>
                 spotlightItem && onLaunchSpotlightPromo?.(spotlightItem)
               }
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#003820] shadow-sm transition hover:bg-[#F1F3FE] active:scale-[0.99] disabled:opacity-50"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0077ED] active:scale-[0.99] disabled:opacity-50"
             >
               <span>Launch Flash Promo</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <p className="text-center text-[11px] font-medium text-[#95D4AC]">
-              Creates WhatsApp broadcast + printable countertop standee
+            <p className="text-center text-[11px] font-medium text-[#A1A1A6]">
+              Generates WhatsApp broadcast + printable shelf poster
             </p>
           </div>
         </article>

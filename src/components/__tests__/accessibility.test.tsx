@@ -194,16 +194,20 @@ describe("UI components, guided tour, and WCAG accessibility compliance", () => 
           steps={[
             {
               id: "s1",
+              sectionLabel: "Store Switcher",
               targetSelector: '[data-tour="step-1"]',
               title: "Step One",
               description: "Click here to switch stores.",
+              tryHint: "Tap any store pill to swap shelves.",
               actionHint: "Click here",
             },
             {
               id: "s2",
+              sectionLabel: "Promo Studio",
               targetSelector: '[data-tour="step-1"]',
               title: "Step Two",
               description: "Launch a promo next.",
+              tryHint: "Slide discount and click generate.",
               actionHint: "Next click",
             },
           ]}

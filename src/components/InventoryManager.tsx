@@ -263,9 +263,9 @@ export function InventoryManager({
   ];
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div data-tour="ingest-panel" className="mx-auto max-w-3xl space-y-5">
       <div
-        className="grid grid-cols-3 gap-1 rounded-full bg-[#EBEEF8] p-1"
+        className="grid grid-cols-3 gap-1 rounded-full bg-[#E5E5EA] p-1"
         role="group"
         aria-label="Choose how to add daily stock"
       >
@@ -279,13 +279,16 @@ export function InventoryManager({
               aria-pressed={active}
               onClick={() => setMode(tab.id)}
               className={cn(
-                "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-bold transition",
+                "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold transition",
                 active
-                  ? "bg-[#0F5132] text-white shadow-xs"
-                  : "text-[#404942] hover:text-[#181C23]",
+                  ? "bg-white text-[#1D1D1F] shadow-xs"
+                  : "text-[#6E6E73] hover:text-[#1D1D1F]",
               )}
             >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <Icon
+                className={cn("h-3.5 w-3.5", active && "text-[#0071E3]")}
+                aria-hidden="true"
+              />
               <span>{tab.label}</span>
             </button>
           );
@@ -295,17 +298,17 @@ export function InventoryManager({
       {mode === "ai_scan" && (
         <section
           aria-labelledby="ledger-digitizer-heading"
-          className="rounded-3xl bg-white p-6 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80"
+          className="rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2
                 id="ledger-digitizer-heading"
-                className="font-display text-lg font-bold text-[#181C23]"
+                className="font-display text-lg font-bold text-[#1D1D1F]"
               >
                 Digitize Paper Register or Daily Notes
               </h2>
-              <p className="mt-0.5 text-xs text-[#404942]">
+              <p className="mt-0.5 text-xs text-[#6E6E73]">
                 Paste rough notebook entries or attach a ledger photo to
                 automatically extract products.
               </p>
@@ -314,7 +317,7 @@ export function InventoryManager({
             <button
               type="button"
               onClick={() => setLedgerNotes(SAMPLE_LEDGER_NOTE)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#E7F3EC] px-3.5 py-1.5 text-xs font-bold text-[#0F5132] hover:bg-[#9FF1BD]/60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF4FF] px-3.5 py-1.5 text-xs font-semibold text-[#0071E3] hover:bg-[#DCEBFF]"
             >
               <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
               Fill Sample Note
@@ -325,7 +328,7 @@ export function InventoryManager({
             <div>
               <label
                 htmlFor="ledger-notes-input"
-                className="block text-xs font-semibold text-[#404942]"
+                className="block text-xs font-semibold text-[#6E6E73]"
               >
                 Daily Stock Notes
               </label>
@@ -335,16 +338,16 @@ export function InventoryManager({
                 value={ledgerNotes}
                 onChange={(e) => setLedgerNotes(e.target.value)}
                 placeholder="Example: 18 packs Amul Dahi 400g MRP 45 cost 36 expires in 2 days sells 4/day"
-                className="mt-1.5 w-full rounded-2xl border border-[#DCD6CA] bg-[#F9F9FF] p-4 text-sm text-[#181C23] placeholder:text-[#707971] focus:bg-white"
+                className="mt-1.5 w-full rounded-2xl border border-[#D2D2D7] bg-[#F5F5F7] p-4 text-sm text-[#1D1D1F] placeholder:text-[#8E8E93] focus:bg-white"
               />
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <label
                 htmlFor="ledger-photo-input"
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#EBEEF8] px-4 py-2.5 text-xs font-bold text-[#181C23] hover:bg-[#DFE2EC]"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2F2F7] px-4 py-2.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
               >
-                <Camera className="h-4 w-4 text-[#0F5132]" aria-hidden="true" />
+                <Camera className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
                 {ledgerImageName
                   ? `Photo attached: ${ledgerImageName}`
                   : "Attach Register Photo (Optional)"}
@@ -360,12 +363,9 @@ export function InventoryManager({
               <button
                 type="submit"
                 disabled={scanning}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#003820] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#0F5132] disabled:opacity-55"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0071E3] px-6 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0077ED] disabled:opacity-55"
               >
-                <Sparkles
-                  className="h-4 w-4 text-[#9FF1BD]"
-                  aria-hidden="true"
-                />
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {scanning ? "Extracting Products..." : "Scan & Extract Stock"}
               </button>
             </div>
@@ -373,7 +373,7 @@ export function InventoryManager({
             {scanError && (
               <div
                 role="alert"
-                className="rounded-2xl bg-[#FFDAD6] px-4 py-3 text-xs font-bold text-[#93000A]"
+                className="rounded-2xl bg-[#FFE5E5] px-4 py-3 text-xs font-semibold text-[#C4121A]"
               >
                 {scanError}
               </div>
@@ -381,9 +381,9 @@ export function InventoryManager({
           </form>
 
           {extractedItems.length > 0 && (
-            <div className="mt-5 rounded-2xl bg-[#E7F3EC] p-4 ring-1 ring-[#CEE8D8]">
+            <div className="mt-5 rounded-2xl bg-[#E8F8EE] p-4 ring-1 ring-[#34C759]/30">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-display text-sm font-bold text-[#003820]">
+                <p className="font-display text-sm font-bold text-[#1B7A37]">
                   Review {extractedItems.length} Scanned Item
                   {extractedItems.length === 1 ? "" : "s"}
                 </p>
@@ -391,7 +391,7 @@ export function InventoryManager({
                   type="button"
                   disabled={committingExtracted}
                   onClick={handleSaveExtracted}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0F5132] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#146C43] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#3A3A3C] disabled:opacity-60"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {committingExtracted ? "Adding..." : "Confirm & Add"}
@@ -403,15 +403,15 @@ export function InventoryManager({
                     key={`${item.sku}-${idx}`}
                     className="rounded-2xl bg-white p-3 text-xs shadow-2xs"
                   >
-                    <p className="font-display font-bold text-[#181C23]">
+                    <p className="font-display font-bold text-[#1D1D1F]">
                       {item.name}
                     </p>
-                    <p className="mt-1 font-medium text-[#404942]">
+                    <p className="mt-1 font-medium text-[#6E6E73]">
                       {item.quantity} {item.unit} &bull; MRP {currencySymbol}
                       {item.sellingPrice} &bull; Exp:{" "}
                       {item.expiryDate ?? "None"}
                     </p>
-                    <p className="mt-1 text-[11px] font-medium text-[#146C43]">
+                    <p className="mt-1 text-[11px] font-medium text-[#1B7A37]">
                       {item.confidenceNote}
                     </p>
                   </li>
@@ -425,17 +425,17 @@ export function InventoryManager({
       {mode === "csv" && (
         <section
           aria-labelledby="csv-import-heading"
-          className="rounded-3xl bg-white p-6 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80"
+          className="rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2
                 id="csv-import-heading"
-                className="font-display text-lg font-bold text-[#181C23]"
+                className="font-display text-lg font-bold text-[#1D1D1F]"
               >
                 Import Inventory Spreadsheet (.CSV)
               </h2>
-              <p className="mt-0.5 text-xs text-[#404942]">
+              <p className="mt-0.5 text-xs text-[#6E6E73]">
                 Upload exported Excel or Google Sheets files (up to 500 items).
               </p>
             </div>
@@ -443,7 +443,7 @@ export function InventoryManager({
             <button
               type="button"
               onClick={handleDownloadTemplate}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#EBEEF8] px-3.5 py-2 text-xs font-bold text-[#181C23] hover:bg-[#DFE2EC]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F2F7] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               CSV Template
@@ -453,15 +453,15 @@ export function InventoryManager({
           <div className="mt-4">
             <label
               htmlFor="csv-upload-input"
-              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C0C9C0] bg-[#F1F3FE] px-6 py-10 text-center transition hover:border-[#0F5132] hover:bg-[#E7F3EC]/50"
+              className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D2D2D7] bg-[#F5F5F7] px-6 py-10 text-center transition hover:border-[#0071E3] hover:bg-[#EBF4FF]/50"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0F5132] shadow-xs">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0071E3] shadow-xs">
                 <Upload className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="mt-3 font-display text-sm font-bold text-[#181C23]">
+              <span className="mt-3 font-display text-sm font-bold text-[#1D1D1F]">
                 {csvFileName || "Choose a .csv stock sheet"}
               </span>
-              <span className="mt-1 text-xs text-[#404942]">
+              <span className="mt-1 text-xs text-[#6E6E73]">
                 sku, name, category, quantity, unit, avg_daily_sales, unit_cost,
                 selling_price, expiry_date
               </span>
@@ -478,15 +478,15 @@ export function InventoryManager({
           {csvError && (
             <div
               role="alert"
-              className="mt-4 rounded-2xl bg-[#FFDAD6] px-4 py-3 text-xs font-bold text-[#93000A]"
+              className="mt-4 rounded-2xl bg-[#FFE5E5] px-4 py-3 text-xs font-semibold text-[#C4121A]"
             >
               {csvError}
             </div>
           )}
 
           {csvPreview && (
-            <div className="mt-4 space-y-3 rounded-2xl bg-[#F1F3FE] p-4">
-              <p className="text-xs font-bold text-[#181C23]">
+            <div className="mt-4 space-y-3 rounded-2xl bg-[#F5F5F7] p-4">
+              <p className="text-xs font-bold text-[#1D1D1F]">
                 Parsed {csvPreview.items.length} valid item
                 {csvPreview.items.length === 1 ? "" : "s"}
                 {csvPreview.errors.length > 0
@@ -497,7 +497,7 @@ export function InventoryManager({
               {csvPreview.errors.length > 0 && (
                 <ul
                   role="alert"
-                  className="max-h-32 overflow-y-auto rounded-xl bg-[#FFDAD6] p-3 text-xs text-[#93000A]"
+                  className="max-h-32 overflow-y-auto rounded-xl bg-[#FFE5E5] p-3 text-xs text-[#C4121A]"
                 >
                   {csvPreview.errors.map((err, i) => (
                     <li key={i}>
@@ -509,12 +509,12 @@ export function InventoryManager({
 
               {csvPreview.items.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#181C23]">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
                     <input
                       type="checkbox"
                       checked={replaceExisting}
                       onChange={(e) => setReplaceExisting(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#0F5132]"
+                      className="h-4 w-4 rounded accent-[#0071E3]"
                     />
                     Replace existing store list
                   </label>
@@ -523,7 +523,7 @@ export function InventoryManager({
                     type="button"
                     disabled={csvImporting}
                     onClick={handleCommitCsv}
-                    className="rounded-full bg-[#0F5132] px-5 py-2 text-xs font-bold text-white hover:bg-[#146C43] disabled:opacity-60"
+                    className="rounded-full bg-[#0071E3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0077ED] disabled:opacity-60"
                   >
                     {csvImporting
                       ? "Importing..."
@@ -539,15 +539,15 @@ export function InventoryManager({
       {mode === "manual" && (
         <section
           aria-labelledby="manual-add-heading"
-          className="rounded-3xl bg-white p-6 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80"
+          className="rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]"
         >
           <h2
             id="manual-add-heading"
-            className="font-display text-lg font-bold text-[#181C23]"
+            className="font-display text-lg font-bold text-[#1D1D1F]"
           >
             Add Single Inventory Item
           </h2>
-          <p className="mt-0.5 text-xs text-[#404942]">
+          <p className="mt-0.5 text-xs text-[#6E6E73]">
             Log a new shelf delivery directly into your live ledger.
           </p>
 
@@ -555,7 +555,7 @@ export function InventoryManager({
             {manualError && (
               <div
                 role="alert"
-                className="rounded-2xl bg-[#FFDAD6] px-4 py-3 text-xs font-bold text-[#93000A]"
+                className="rounded-2xl bg-[#FFE5E5] px-4 py-3 text-xs font-semibold text-[#C4121A]"
               >
                 {manualError}
               </div>
@@ -565,7 +565,7 @@ export function InventoryManager({
               <div className="sm:col-span-2">
                 <label
                   htmlFor="add-name"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Product Name *
                 </label>
@@ -576,14 +576,14 @@ export function InventoryManager({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g., Fresh Malai Paneer 200g"
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-sku"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   SKU Code
                 </label>
@@ -593,14 +593,14 @@ export function InventoryManager({
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   placeholder="Auto-generated if blank"
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-category"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Category *
                 </label>
@@ -610,14 +610,14 @@ export function InventoryManager({
                   required
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-qty"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Quantity *
                 </label>
@@ -629,14 +629,14 @@ export function InventoryManager({
                   required
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-unit"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Unit *
                 </label>
@@ -647,14 +647,14 @@ export function InventoryManager({
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
                   placeholder="packs, loaves, bottles"
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-cost"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Cost Price ({currencySymbol}) *
                 </label>
@@ -666,14 +666,14 @@ export function InventoryManager({
                   required
                   value={unitCost}
                   onChange={(e) => setUnitCost(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-price"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Selling Price / MRP ({currencySymbol}) *
                 </label>
@@ -685,14 +685,14 @@ export function InventoryManager({
                   required
                   value={sellingPrice}
                   onChange={(e) => setSellingPrice(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-velocity"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Avg Daily Sales *
                 </label>
@@ -704,14 +704,14 @@ export function InventoryManager({
                   required
                   value={avgDailySales}
                   onChange={(e) => setAvgDailySales(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="add-expiry"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Expiry Date (Optional)
                 </label>
@@ -720,14 +720,14 @@ export function InventoryManager({
                   type="date"
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="add-supplier"
-                  className="block text-xs font-semibold text-[#404942]"
+                  className="block text-xs font-semibold text-[#6E6E73]"
                 >
                   Supplier Name (Optional)
                 </label>
@@ -737,7 +737,7 @@ export function InventoryManager({
                   value={supplierName}
                   onChange={(e) => setSupplierName(e.target.value)}
                   placeholder="Included on WhatsApp & CSV restock lists"
-                  className="mt-1 h-11 w-full rounded-xl border border-[#DCD6CA] bg-white px-3.5 text-sm text-[#181C23]"
+                  className="mt-1 h-11 w-full rounded-xl border border-[#D2D2D7] bg-white px-3.5 text-sm text-[#1D1D1F]"
                 />
               </div>
             </div>
@@ -745,7 +745,7 @@ export function InventoryManager({
             <button
               type="submit"
               disabled={manualSaving}
-              className="h-11 w-full rounded-full bg-[#003820] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0F5132] disabled:opacity-55"
+              className="h-11 w-full rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0077ED] disabled:opacity-55"
             >
               {manualSaving ? "Saving Item..." : "Add Item to Store"}
             </button>

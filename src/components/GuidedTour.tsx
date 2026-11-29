@@ -1,13 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Compass,
+  MousePointerClick,
+  X,
+} from "lucide-react";
 
 export interface TourStep {
   id: string;
+  sectionLabel: string;
   targetSelector: string;
   title: string;
   description: string;
+  tryHint: string;
   actionHint: string;
 }
 
@@ -83,17 +91,19 @@ export function GuidedTour({
   useEffect(() => {
     if (!open || !currentStep) return;
 
-    const el = findFirstVisibleTarget(currentStep.targetSelector);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    const scrollTimer = window.setTimeout(() => {
+      const el = findFirstVisibleTarget(currentStep.targetSelector);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      window.setTimeout(measureTarget, 220);
+    }, 120);
 
-    const timer = window.setTimeout(measureTarget, 180);
     window.addEventListener("resize", measureTarget);
     window.addEventListener("scroll", measureTarget, true);
 
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(scrollTimer);
       window.removeEventListener("resize", measureTarget);
       window.removeEventListener("scroll", measureTarget, true);
     };
@@ -119,16 +129,27 @@ export function GuidedTour({
   const isLast = stepIndex === steps.length - 1;
   const pad = 8;
 
-  const cardWidth = Math.min(348, viewport.width - 24);
-  let cardTop = Math.max(80, viewport.height / 2 - 110);
+  const cardWidth = Math.min(396, viewport.width - 24);
+  const estimatedCardHeight = 290;
+  let cardTop = Math.max(72, (viewport.height - estimatedCardHeight) / 2);
   let cardLeft = Math.max(12, (viewport.width - cardWidth) / 2);
+  let cardPlacement: "below" | "above" | "center" = "center";
 
   if (rect) {
     const spaceBelow = viewport.height - (rect.top + rect.height);
-    const placeBelow = spaceBelow >= 230 || rect.top < 225;
-    cardTop = placeBelow
-      ? Math.min(viewport.height - 225, rect.top + rect.height + 24)
-      : Math.max(16, rect.top - 215);
+    const spaceAbove = rect.top;
+
+    if (spaceBelow >= estimatedCardHeight + 28) {
+      cardPlacement = "below";
+      cardTop = rect.top + rect.height + 24;
+    } else if (spaceAbove >= estimatedCardHeight + 28) {
+      cardPlacement = "above";
+      cardTop = Math.max(14, rect.top - estimatedCardHeight - 24);
+    } else {
+      cardPlacement = "below";
+      cardTop = Math.max(14, viewport.height - estimatedCardHeight - 16);
+    }
+
     const idealLeft = rect.left + rect.width / 2 - cardWidth / 2;
     cardLeft = Math.min(
       Math.max(12, idealLeft),
@@ -137,37 +158,91 @@ export function GuidedTour({
   }
 
   const pointerLeft = rect
-    ? Math.min(viewport.width - 54, rect.left + rect.width - 14)
+    ? Math.min(viewport.width - 76, Math.max(24, rect.left + rect.width - 22))
     : viewport.width / 2;
   const pointerTop = rect
-    ? Math.min(viewport.height - 54, rect.top + rect.height - 10)
+    ? Math.min(viewport.height - 64, Math.max(24, rect.top + rect.height - 14))
     : viewport.height / 2;
+
+  const targetCenterX = rect
+    ? rect.left + rect.width / 2
+    : cardLeft + cardWidth / 2;
+  const arrowStartX = Math.min(
+    cardLeft + cardWidth - 28,
+    Math.max(cardLeft + 28, targetCenterX),
+  );
+  const arrowStartY =
+    cardPlacement === "below" ? cardTop : cardTop + estimatedCardHeight;
+  const arrowEndX = Math.min(viewport.width - 20, Math.max(20, targetCenterX));
+  const arrowEndY = rect
+    ? cardPlacement === "below"
+      ? Math.min(cardTop - 6, rect.top + rect.height + pad + 4)
+      : Math.max(cardTop + estimatedCardHeight + 6, rect.top - pad - 4)
+    : arrowStartY;
+
+  const showConnectorArrow =
+    Boolean(rect) &&
+    Math.abs(arrowEndY - arrowStartY) >= 14 &&
+    Math.abs(arrowEndY - arrowStartY) <= 180;
 
   return (
     <div className="no-print fixed inset-0 z-50" role="presentation">
       {!rect && (
         <div
-          className="fixed inset-0 bg-zinc-950/65 backdrop-blur-[2px]"
+          className="fixed inset-0 bg-black/55 backdrop-blur-xs"
           onClick={onClose}
         />
       )}
 
       {rect && (
         <>
+          {/* Spotlight Cutout Frame */}
           <div
             aria-hidden="true"
             onClick={onClose}
             style={{
               top: Math.max(4, rect.top - pad),
               left: Math.max(4, rect.left - pad),
-              width: rect.width + pad * 2,
-              height: rect.height + pad * 2,
-              boxShadow: "0 0 0 9999px rgba(9, 9, 11, 0.72)",
+              width: Math.min(viewport.width - 8, rect.width + pad * 2),
+              height: Math.min(viewport.height - 8, rect.height + pad * 2),
+              boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.58)",
             }}
-            className="fixed rounded-xl ring-2 ring-emerald-400 transition-all duration-300"
+            className="fixed rounded-[28px] ring-[3px] ring-[#0071E3] transition-all duration-300"
           />
 
-          {/* Animated tutorial mouse pointer + glowing click ripple */}
+          {/* Dynamic Dashed Guide Arrow pointing directly at the highlighted element */}
+          {showConnectorArrow && (
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-50 h-full w-full"
+            >
+              <defs>
+                <marker
+                  id="apple-tour-arrowhead"
+                  markerWidth="10"
+                  markerHeight="10"
+                  refX="6"
+                  refY="5"
+                  orient="auto"
+                >
+                  <path d="M0,1 L8,5 L0,9 Z" fill="#2997FF" />
+                </marker>
+              </defs>
+              <line
+                x1={arrowStartX}
+                y1={arrowStartY}
+                x2={arrowEndX}
+                y2={arrowEndY}
+                stroke="#2997FF"
+                strokeWidth="3"
+                strokeDasharray="6 4"
+                strokeLinecap="round"
+                markerEnd="url(#apple-tour-arrowhead)"
+              />
+            </svg>
+          )}
+
+          {/* Animated Apple Blue Cursor Arrow + Click Ripple */}
           <div
             aria-hidden="true"
             style={{
@@ -176,26 +251,26 @@ export function GuidedTour({
             }}
             className="pointer-events-none fixed z-50 transition-all duration-300"
           >
-            <span className="absolute -left-2 -top-2 inline-flex h-5 w-5 animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="absolute -left-1 -top-1 inline-flex h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-white" />
+            <span className="absolute -left-2.5 -top-2.5 inline-flex h-6 w-6 animate-ping rounded-full bg-[#2997FF] opacity-80" />
+            <span className="absolute -left-1 -top-1 inline-flex h-3 w-3 rounded-full bg-[#0071E3] ring-2 ring-white" />
             <div className="animate-pointer-nudge ml-1 mt-1 flex items-center gap-1.5">
               <svg
-                width="32"
-                height="32"
+                width="34"
+                height="34"
                 viewBox="0 0 32 32"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="drop-shadow-[0_4px_10px_rgba(16,185,129,0.7)]"
+                className="drop-shadow-[0_4px_14px_rgba(0,113,227,0.65)]"
               >
                 <path
                   d="M5 3L26 14.2L16.4 16.9L12.7 26.5L5 3Z"
-                  fill="#10B981"
+                  fill="#0071E3"
                   stroke="#FFFFFF"
                   strokeWidth="2.4"
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className="rounded-md bg-emerald-400 px-2 py-0.5 font-mono text-[11px] font-bold text-zinc-950 shadow-lg whitespace-nowrap">
+              <span className="rounded-full bg-[#0071E3] px-3 py-0.5 text-[11px] font-bold text-white shadow-lg whitespace-nowrap">
                 {currentStep.actionHint}
               </span>
             </div>
@@ -203,7 +278,7 @@ export function GuidedTour({
         </>
       )}
 
-      {/* Minimalist Obsidian Step Card */}
+      {/* Apple Space-Black Frosted Walkthrough Card */}
       <div
         role="dialog"
         aria-modal="true"
@@ -213,17 +288,23 @@ export function GuidedTour({
           left: cardLeft,
           width: cardWidth,
         }}
-        className="fixed z-50 rounded-xl border border-zinc-800 bg-zinc-950 p-5 text-white shadow-2xl transition-all duration-300"
+        className="fixed z-50 rounded-3xl border border-white/15 bg-[#1D1D1F]/95 p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-300"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-            Guided Tour &middot; {stepIndex + 1}/{steps.length}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#0071E3]/25 px-2.5 py-1 text-[11px] font-bold text-[#64B5FF]">
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              Step {stepIndex + 1} of {steps.length}
+            </span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A1A1A6]">
+              {currentStep.sectionLabel}
+            </span>
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close guided tour"
-            className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+            className="rounded-full p-1 text-[#A1A1A6] hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -231,47 +312,68 @@ export function GuidedTour({
 
         <h2
           id="guided-tour-title"
-          className="mt-2.5 text-sm font-semibold text-white"
+          className="mt-3 font-display text-base font-bold leading-snug text-white"
         >
           {currentStep.title}
         </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+
+        <p className="mt-1.5 text-xs leading-relaxed text-[#E5E5EA]">
           {currentStep.description}
         </p>
 
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-zinc-800 pt-3.5">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
+        {/* Actionable Callout */}
+        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-white/10 px-3 py-2.5 text-xs text-[#F5F5F7]">
+          <MousePointerClick
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#2997FF]"
+            aria-hidden="true"
+          />
+          <span>
+            <strong className="font-semibold text-white">Try it: </strong>
+            {currentStep.tryHint}
+          </span>
+        </div>
+
+        {/* Clickable step bar + Navigation buttons */}
+        <div className="mt-4 space-y-3 border-t border-white/10 pt-3.5">
+          <div
+            className="flex items-center gap-1"
+            role="group"
+            aria-label="Jump to walkthrough step"
+          >
             {steps.map((s, idx) => (
-              <span
+              <button
                 key={s.id}
-                className={`h-1.5 rounded-full transition-all ${
+                type="button"
+                onClick={() => setStepIndex(idx)}
+                aria-label={`Go to step ${idx + 1}: ${s.title}`}
+                className={`h-1.5 flex-1 rounded-full transition-all ${
                   idx === stepIndex
-                    ? "w-5 bg-emerald-400"
+                    ? "bg-[#2997FF]"
                     : idx < stepIndex
-                      ? "w-1.5 bg-emerald-700"
-                      : "w-1.5 bg-zinc-700"
+                      ? "bg-[#0071E3]/70"
+                      : "bg-white/20 hover:bg-white/35"
                 }`}
               />
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2">
             {stepIndex > 0 ? (
               <button
                 type="button"
                 onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
+                className="inline-flex items-center gap-1 rounded-full bg-white/12 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
               >
-                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                className="rounded-full px-3 py-1.5 text-xs font-medium text-[#A1A1A6] hover:bg-white/10 hover:text-white"
               >
-                Skip
+                Skip Guide
               </button>
             )}
 
@@ -284,11 +386,11 @@ export function GuidedTour({
                   setStepIndex((i) => Math.min(steps.length - 1, i + 1));
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0071E3] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#0077ED]"
             >
-              {isLast ? "Done" : "Next"}
+              {isLast ? "Finish Tour" : "Next Step"}
               {!isLast && (
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               )}
             </button>
           </div>

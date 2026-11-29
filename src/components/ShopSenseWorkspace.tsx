@@ -33,7 +33,7 @@ import { TriageQueue } from "./TriageQueue";
 type WorkspaceTab = "triage" | "promo" | "ingest" | "history";
 
 const SHOP_ID_STORAGE_KEY = "shopsense_workspace_id_v1";
-const TOUR_SEEN_KEY = "shopsense_tour_seen_v1";
+const TOUR_SEEN_KEY = "shopsense_tour_seen_v2";
 const WORKSPACE_CACHE_KEY = "shopsense_workspace_cache_v1";
 
 function getOrCreateClientShopId(): string {
@@ -61,7 +61,7 @@ function BrandEmblem() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#003820] text-white shadow-xs"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#1D1D1F] text-white shadow-xs"
     >
       <svg
         width="18"
@@ -70,10 +70,10 @@ function BrandEmblem() {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <rect x="2" y="2" width="6" height="6" rx="2" fill="#9FF1BD" />
+        <rect x="2" y="2" width="6" height="6" rx="2" fill="#2997FF" />
         <rect x="10" y="2" width="6" height="6" rx="2" fill="#FFFFFF" />
         <rect x="2" y="10" width="6" height="6" rx="2" fill="#FFFFFF" />
-        <circle cx="13" cy="13" r="3" fill="#9FF1BD" />
+        <circle cx="13" cy="13" r="3" fill="#30D158" />
       </svg>
     </div>
   );
@@ -90,11 +90,11 @@ function WorkspaceSkeleton() {
         {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className="h-80 animate-pulse rounded-3xl bg-white p-6 shadow-xs ring-1 ring-[#E4E7F2] lg:col-span-4"
+            className="h-80 animate-pulse rounded-[28px] bg-white p-6 shadow-xs ring-1 ring-black/[0.05] lg:col-span-4"
           >
-            <div className="h-4 w-36 rounded-full bg-[#EBEEF8]" />
-            <div className="mt-6 h-36 rounded-2xl bg-[#F1F3FE]" />
-            <div className="mt-5 h-10 rounded-full bg-[#EBEEF8]" />
+            <div className="h-4 w-36 rounded-full bg-[#F2F2F7]" />
+            <div className="mt-6 h-36 rounded-2xl bg-[#F5F5F7]" />
+            <div className="mt-5 h-10 rounded-full bg-[#F2F2F7]" />
           </div>
         ))}
       </div>
@@ -102,11 +102,11 @@ function WorkspaceSkeleton() {
         {[1, 2, 3].map((c) => (
           <div
             key={c}
-            className="h-64 animate-pulse rounded-3xl bg-white p-5 shadow-xs ring-1 ring-[#E4E7F2]"
+            className="h-64 animate-pulse rounded-[28px] bg-white p-5 shadow-xs ring-1 ring-black/[0.05]"
           >
-            <div className="h-4 w-28 rounded-full bg-[#EBEEF8]" />
-            <div className="mt-5 h-16 rounded-2xl bg-[#F1F3FE]" />
-            <div className="mt-6 h-9 rounded-full bg-[#EBEEF8]" />
+            <div className="h-4 w-28 rounded-full bg-[#F2F2F7]" />
+            <div className="mt-5 h-16 rounded-2xl bg-[#F5F5F7]" />
+            <div className="mt-6 h-9 rounded-full bg-[#F2F2F7]" />
           </div>
         ))}
       </div>
@@ -263,49 +263,116 @@ export function ShopSenseWorkspace() {
     }
   }
 
+  // Full 8-step cross-tab interactive walkthrough guide
   const tourSteps: TourStep[] = useMemo(
     () => [
       {
         id: "switch-store",
+        sectionLabel: "Store Switcher",
         targetSelector: '[data-tour="shop-switcher"]',
-        title: "1. Switch Neighborhood Store",
+        title: "1. Explore Any Neighborhood Store",
         description:
-          "Jump between Grocery, Bakery, or Pharmacy presets anytime to explore live expiry, stockout, and slow-mover cards.",
+          "Switch instantly between Grocery, Bakery, and Pharmacy demo stores. Each category applies tailored shelf-life rules (2-day fresh bakes vs. 30-day pharmacy windows).",
+        tryHint:
+          "Click Grocery, Bakery, or Pharmacy anytime to load a different live local store.",
         actionHint: "Switch store",
       },
       {
-        id: "shelf-pulse",
-        targetSelector: '[data-tour="health-cards"]',
-        title: "2. Visual Shelf Health & Spotlight",
+        id: "shelf-donut",
+        sectionLabel: "Shelf Pulse",
+        targetSelector: '[data-tour="donut-card"]',
+        title: "2. Read Your Live Shelf Health Ring",
         description:
-          "See your live Shelf Health donut, capital-at-risk bars, and #1 urgent flash-deal spotlight at a single glance.",
-        actionHint: "Tap to filter",
+          "Your color-coded ring tracks every shelf item at a glance: Red = Expiring Soon, Orange = Low Stock, Purple = Slow Movers, Green = Healthy.",
+        tryHint:
+          "Tap any of the 4 breakdown tiles underneath the ring to filter your products.",
+        actionHint: "Tap tiles to filter",
       },
       {
-        id: "launch-promo",
-        targetSelector: '[data-tour="first-promo-btn"]',
-        title: "3. Turn Risk Into Local Sales",
+        id: "capital-exposure",
+        sectionLabel: "Working Capital",
+        targetSelector: '[data-tour="exposure-card"]',
+        title: "3. Spot Money at Risk & Restock Fast",
         description:
-          "Tap Promo Studio on any card to craft a margin-safe WhatsApp broadcast and printable countertop shelf poster.",
-        actionHint: "Click here!",
+          "Compare rupees exposed to spoilage versus cash locked in slow shelves. For fast-moving items running low, export an exact supplier reorder list in 1 click.",
+        tryHint:
+          "Click Reorder CSV or WhatsApp at the bottom of this card to send restock orders.",
+        actionHint: "Export restocks",
+      },
+      {
+        id: "hero-spotlight",
+        sectionLabel: "Priority Action",
+        targetSelector: '[data-tour="spotlight-card"]',
+        title: "4. Act First on Today's Highest-Risk Item",
+        description:
+          "ShopSense surfaces your #1 urgent batch about to expire, calculates the optimal markdown price, and estimates how much cash you recover instead of writing off.",
+        tryHint:
+          "Click Launch Flash Promo to immediately build a WhatsApp & poster campaign for it.",
+        actionHint: "Launch promo",
+      },
+      {
+        id: "floor-cards",
+        sectionLabel: "Floor Ledger",
+        targetSelector: '[data-tour="first-product-card"]',
+        title: "5. Live Product Cards & Counter Steppers",
+        description:
+          "Each card shows MRP vs. Suggested Offer, a live urgency progress bar, and tactile - / + stock buttons that update shelf alerts instantaneously.",
+        tryHint:
+          "Tap + or - as items sell on your counter, or tap Promo Studio → to promote any SKU.",
+        actionHint: "Adjust or promote",
+      },
+      {
+        id: "promo-studio",
+        sectionLabel: "Promo Studio",
+        targetSelector: '[data-tour="promo-controls"]',
+        title: "6. Margin-Safe Promos & Smart Combos",
+        description:
+          "Pick 1 item or pair a slow-mover with a bestseller using Auto-Pair Smart Combo. Slide the discount while the live Margin Guardrail protects your unit profit, pick English/Hinglish/Hindi, and generate!",
+        tryHint:
+          "Slide the discount bar and hit Generate Promo to get WhatsApp copy + a printable A4 standee.",
+        actionHint: "Generate AI deal",
       },
       {
         id: "add-stock",
-        targetSelector:
-          '[data-tour="desktop-tab-ingest"], [data-tour="mobile-tab-ingest"]',
-        title: "4. Scan Notes or Upload CSV",
+        sectionLabel: "Add Stock",
+        targetSelector: '[data-tour="ingest-panel"]',
+        title: "7. Digitize Paper Notes, Photos, or CSVs",
         description:
-          "Paste rough paper-register notes, attach a ledger photo, or upload a CSV to update your floor inventory in seconds.",
-        actionHint: "Add stock",
+          "No POS required! Paste rough daily register notes, attach a photo of a handwritten stock sheet, import an Excel/Sheets CSV, or log a single item manually.",
+        tryHint:
+          "Click Fill Sample Note → Scan & Extract Stock to watch AI structure raw merchant notes.",
+        actionHint: "Scan or upload",
+      },
+      {
+        id: "store-rules",
+        sectionLabel: "Personalize",
+        targetSelector: '[data-tour="settings-btn"]',
+        title: "8. Customize Alert Rules & Replay Guide",
+        description:
+          "Set your own shop name, neighborhood, WhatsApp number, expiry lead days, and minimum profit margin here. All generated campaigns stay saved under Saved.",
+        tryHint:
+          "Click the gear icon anytime to tune thresholds — or click the compass icon to replay this guide.",
+        actionHint: "Store settings",
       },
     ],
     [],
   );
 
   const handleTourStepChange = useCallback((stepId: string) => {
-    if (stepId === "launch-promo" || stepId === "shelf-pulse") {
+    if (
+      stepId === "switch-store" ||
+      stepId === "shelf-donut" ||
+      stepId === "capital-exposure" ||
+      stepId === "hero-spotlight" ||
+      stepId === "floor-cards" ||
+      stepId === "store-rules"
+    ) {
       setActiveTab("triage");
       setStatusFilter("all");
+    } else if (stepId === "promo-studio") {
+      setActiveTab("promo");
+    } else if (stepId === "add-stock") {
+      setActiveTab("ingest");
     }
   }, []);
 
@@ -601,19 +668,19 @@ export function ShopSenseWorkspace() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F9F9FF] pb-24 lg:pb-8">
-      {/* Stitch Signature Floating Pill Header */}
+    <div className="flex min-h-screen flex-col bg-[#F5F5F7] pb-24 lg:pb-8">
+      {/* Apple Frosted Floating Pill Header */}
       <header className="no-print sticky top-0 z-40 px-3 pt-3 sm:px-5">
-        <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-3 rounded-full bg-white/95 px-4 shadow-[0_1px_8px_rgba(20,24,31,0.06),0_12px_24px_rgba(20,24,31,0.03)] ring-1 ring-[#E4E7F2]/80 backdrop-blur-xl sm:px-5">
+        <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-3 rounded-full bg-white/85 px-4 shadow-[0_2px_16px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.06] backdrop-blur-2xl sm:px-5">
           {/* Brand */}
           <div className="flex shrink-0 items-center gap-2.5">
             <BrandEmblem />
             <div className="flex items-center gap-2">
-              <span className="font-display text-lg font-extrabold tracking-tight text-[#003820]">
+              <span className="font-display text-lg font-bold tracking-tight text-[#1D1D1F]">
                 ShopSense
               </span>
-              <span className="hidden rounded-full bg-[#EBEEF8] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#404942] sm:inline-block">
-                AI Retail
+              <span className="hidden rounded-full bg-[#F2F2F7] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73] sm:inline-block">
+                Retail AI
               </span>
             </div>
           </div>
@@ -623,7 +690,7 @@ export function ShopSenseWorkspace() {
             data-tour="shop-switcher"
             role="group"
             aria-label="Switch sample local store"
-            className="hidden items-center gap-1 rounded-full bg-[#EBEEF8] p-1 xl:flex"
+            className="hidden items-center gap-1 rounded-full bg-[#F2F2F7] p-1 xl:flex"
           >
             {PRESET_OPTIONS.map((preset) => {
               const active = shop?.shopType === preset.key;
@@ -636,20 +703,20 @@ export function ShopSenseWorkspace() {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
                     active
-                      ? "bg-white text-[#003820] shadow-xs"
-                      : "text-[#404942] hover:text-[#181C23]",
+                      ? "bg-white text-[#1D1D1F] shadow-xs"
+                      : "text-[#6E6E73] hover:text-[#1D1D1F]",
                   )}
                 >
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[#146C43]"
+                      className="h-1.5 w-1.5 rounded-full bg-[#34C759]"
                     />
                   )}
                   <span>
                     {seedingPreset === preset.key ? "..." : preset.shortStore}
                   </span>
-                  <span className="text-[11px] font-normal text-[#707971]">
+                  <span className="text-[11px] font-normal text-[#8E8E93]">
                     ({preset.label})
                   </span>
                 </button>
@@ -660,7 +727,7 @@ export function ShopSenseWorkspace() {
           {/* Primary Pill Navigation (Desktop lg+) */}
           <nav
             aria-label="Primary workspace sections"
-            className="hidden rounded-full bg-[#F1F3FE] p-1 lg:flex"
+            className="hidden rounded-full bg-[#F2F2F7] p-1 lg:flex"
           >
             <div
               role="tablist"
@@ -684,10 +751,10 @@ export function ShopSenseWorkspace() {
                     onClick={() => setActiveTab(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, index)}
                     className={cn(
-                      "rounded-full px-3.5 py-2 text-xs font-bold transition whitespace-nowrap",
+                      "rounded-full px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap",
                       selected
-                        ? "bg-[#0F5132] text-white shadow-xs"
-                        : "text-[#404942] hover:text-[#181C23]",
+                        ? "bg-[#1D1D1F] text-white shadow-xs"
+                        : "text-[#6E6E73] hover:text-[#1D1D1F]",
                     )}
                   >
                     {tab.label}
@@ -702,7 +769,7 @@ export function ShopSenseWorkspace() {
             <button
               type="button"
               onClick={() => setActiveTab("ingest")}
-              className="hidden h-10 items-center gap-1.5 rounded-full bg-[#0F5132] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#146C43] sm:inline-flex"
+              className="hidden h-10 items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0077ED] sm:inline-flex"
             >
               <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
               <span>+ Scan Stock</span>
@@ -711,20 +778,21 @@ export function ShopSenseWorkspace() {
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              aria-label="Open guided tour"
-              title="Quick Tour"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#404942] transition hover:bg-[#EBEEF8] hover:text-[#181C23]"
+              aria-label="Open full guided walkthrough"
+              title="Guided Walkthrough"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#0071E3] transition hover:bg-[#EBF4FF]"
             >
-              <Compass className="h-5 w-5 text-[#0F5132]" aria-hidden="true" />
+              <Compass className="h-5 w-5" aria-hidden="true" />
             </button>
 
             {shop && (
               <button
                 type="button"
+                data-tour="settings-btn"
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Open store settings"
                 title="Store Settings"
-                className="flex h-10 w-10 items-center justify-center rounded-full text-[#404942] transition hover:bg-[#EBEEF8] hover:text-[#181C23]"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[#6E6E73] transition hover:bg-[#F2F2F7] hover:text-[#1D1D1F]"
               >
                 <Settings className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -738,7 +806,7 @@ export function ShopSenseWorkspace() {
             data-tour="shop-switcher"
             role="group"
             aria-label="Switch sample local store"
-            className="grid grid-cols-3 gap-1 rounded-full bg-[#EBEEF8] p-1 shadow-2xs"
+            className="grid grid-cols-3 gap-1 rounded-full bg-[#E5E5EA]/90 p-1 backdrop-blur-md"
           >
             {PRESET_OPTIONS.map((preset) => {
               const active = shop?.shopType === preset.key;
@@ -749,10 +817,10 @@ export function ShopSenseWorkspace() {
                   disabled={seedingPreset !== null}
                   onClick={() => handleLoadPreset(preset.key)}
                   className={cn(
-                    "rounded-full py-1.5 text-xs font-bold transition",
+                    "rounded-full py-1.5 text-xs font-semibold transition",
                     active
-                      ? "bg-white text-[#003820] shadow-xs"
-                      : "text-[#404942]",
+                      ? "bg-white text-[#1D1D1F] shadow-xs"
+                      : "text-[#6E6E73]",
                   )}
                 >
                   {seedingPreset === preset.key ? "..." : preset.label}
@@ -768,15 +836,14 @@ export function ShopSenseWorkspace() {
         id="main-content"
         className="mx-auto w-full max-w-[1380px] flex-1 px-4 pt-6 sm:px-6 lg:px-8"
       >
-        {/* Live Store Header Context Row */}
         {shop && (
           <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#146C43] opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#146C43]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34C759] opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#34C759]" />
               </span>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#181C23]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#1D1D1F]">
                 {activeTab === "triage"
                   ? "Live Shelf Pulse"
                   : activeTab === "promo"
@@ -785,8 +852,8 @@ export function ShopSenseWorkspace() {
                       ? "Add & Scan Stock"
                       : "Saved Neighborhood Deals"}
               </h1>
-              <span className="hidden h-1.5 w-1.5 rounded-full bg-[#C0C9C0] sm:inline-block" />
-              <span className="text-xs font-semibold text-[#404942]">
+              <span className="hidden h-1 w-1 rounded-full bg-[#C7C7CC] sm:inline-block" />
+              <span className="text-xs font-medium text-[#6E6E73]">
                 {shop.name} &bull; {shop.locality}
               </span>
             </div>
@@ -794,21 +861,20 @@ export function ShopSenseWorkspace() {
             <button
               type="button"
               onClick={() => setTourOpen(true)}
-              className="hidden items-center gap-1.5 rounded-full bg-[#E7F3EC] px-3.5 py-1.5 text-xs font-bold text-[#0F5132] transition hover:bg-[#9FF1BD]/60 sm:inline-flex"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF4FF] px-3.5 py-1.5 text-xs font-semibold text-[#0071E3] transition hover:bg-[#DCEBFF]"
             >
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              Interactive Tour
+              8-Step Guide
             </button>
           </div>
         )}
 
-        {/* Polite live notification toast */}
         <div
           role="status"
           aria-live="polite"
           className={
             statusMessage
-              ? "no-print mb-5 flex items-center justify-between rounded-2xl bg-[#E7F3EC] px-4 py-3 text-xs font-bold text-[#003820] ring-1 ring-[#CEE8D8]"
+              ? "no-print mb-5 flex items-center justify-between rounded-2xl bg-[#E8F8EE] px-4 py-3 text-xs font-semibold text-[#1B7A37] ring-1 ring-[#34C759]/30"
               : "sr-only"
           }
         >
@@ -817,7 +883,7 @@ export function ShopSenseWorkspace() {
             <button
               type="button"
               onClick={() => setStatusMessage("")}
-              className="ml-4 underline hover:text-[#146C43]"
+              className="ml-4 underline"
             >
               Dismiss
             </button>
@@ -827,7 +893,7 @@ export function ShopSenseWorkspace() {
         {errorBanner && (
           <div
             role="alert"
-            className="no-print mb-5 flex items-center justify-between rounded-2xl bg-[#FFDAD6] px-4 py-3 text-xs font-bold text-[#93000A]"
+            className="no-print mb-5 flex items-center justify-between rounded-2xl bg-[#FFE5E5] px-4 py-3 text-xs font-semibold text-[#C4121A]"
           >
             <span>{errorBanner}</span>
             <button
@@ -944,10 +1010,10 @@ export function ShopSenseWorkspace() {
         )}
       </main>
 
-      {/* Floating Frosted Mobile Bottom Navigation Pill (< lg) */}
+      {/* Apple Frosted Floating Mobile Bottom Pill Dock (< lg) */}
       <nav
         aria-label="Mobile navigation"
-        className="no-print fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-md rounded-full bg-white/95 p-1.5 shadow-[0_8px_30px_rgba(20,24,31,0.14)] ring-1 ring-[#E4E7F2] backdrop-blur-xl lg:hidden"
+        className="no-print fixed bottom-3 left-3 right-3 z-40 mx-auto max-w-md rounded-full bg-white/90 p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.08] backdrop-blur-2xl lg:hidden"
       >
         <div className="grid grid-cols-4 gap-1">
           {tabs.map((tab) => {
@@ -963,10 +1029,10 @@ export function ShopSenseWorkspace() {
                 aria-current={active ? "page" : undefined}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-bold transition",
+                  "flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition",
                   active
-                    ? "bg-[#0F5132] text-white shadow-xs"
-                    : "text-[#404942] hover:bg-[#F1F3FE]",
+                    ? "bg-[#1D1D1F] text-white shadow-xs"
+                    : "text-[#6E6E73] hover:bg-[#F2F2F7]",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -978,15 +1044,15 @@ export function ShopSenseWorkspace() {
       </nav>
 
       {/* Clean Minimal Footer */}
-      <footer className="no-print mt-12 hidden border-t border-[#EBEEF8] bg-white/70 py-5 lg:block">
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between px-8 text-xs text-[#404942]">
-          <span className="font-display font-bold text-[#003820]">
+      <footer className="no-print mt-12 hidden border-t border-black/[0.06] bg-white/60 py-5 lg:block">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between px-8 text-xs text-[#6E6E73]">
+          <span className="font-display font-bold text-[#1D1D1F]">
             ShopSense{" "}
-            <span className="font-sans font-normal text-[#404942]">
+            <span className="font-sans font-normal text-[#6E6E73]">
               &middot; Neighborhood Retail Shelf Triage &amp; Local Promo Studio
             </span>
           </span>
-          <span>Built for independent local merchants</span>
+          <span>Designed for independent local merchants</span>
         </div>
       </footer>
     </div>

@@ -51,21 +51,38 @@ function getCategoryVisual(category: string): {
 } {
   const c = category.toLowerCase();
   if (c.includes("dairy") || c.includes("milk") || c.includes("chilled")) {
-    return { icon: Milk, tint: "bg-[#E7F3EC] text-[#0F5132]" };
+    return { icon: Milk, tint: "bg-[#EBF4FF] text-[#0071E3]" };
   }
-  if (c.includes("bread") || c.includes("bak") || c.includes("cake") || c.includes("vien")) {
-    return { icon: Croissant, tint: "bg-[#FEF3C7] text-[#92400E]" };
+  if (
+    c.includes("bread") ||
+    c.includes("bak") ||
+    c.includes("cake") ||
+    c.includes("vien")
+  ) {
+    return { icon: Croissant, tint: "bg-[#FFF3E0] text-[#B25000]" };
   }
   if (c.includes("bev") || c.includes("juice") || c.includes("coffee")) {
-    return { icon: Coffee, tint: "bg-[#E0F2FE] text-[#075985]" };
+    return { icon: Coffee, tint: "bg-[#E8F8EE] text-[#1B7A37]" };
   }
-  if (c.includes("otc") || c.includes("pharma") || c.includes("supp") || c.includes("hydra") || c.includes("derma") || c.includes("hygiene")) {
-    return { icon: Pill, tint: "bg-[#F3E8FF] text-[#6B21A8]" };
+  if (
+    c.includes("otc") ||
+    c.includes("pharma") ||
+    c.includes("supp") ||
+    c.includes("hydra") ||
+    c.includes("derma") ||
+    c.includes("hygiene")
+  ) {
+    return { icon: Pill, tint: "bg-[#EEF0FF] text-[#4338CA]" };
   }
-  if (c.includes("staple") || c.includes("gourmet") || c.includes("health") || c.includes("dry")) {
-    return { icon: ShoppingBasket, tint: "bg-[#F1F3FE] text-[#1E3A8A]" };
+  if (
+    c.includes("staple") ||
+    c.includes("gourmet") ||
+    c.includes("health") ||
+    c.includes("dry")
+  ) {
+    return { icon: ShoppingBasket, tint: "bg-[#F2F2F7] text-[#1D1D1F]" };
   }
-  return { icon: Package, tint: "bg-[#F1F3FE] text-[#0F5132]" };
+  return { icon: Package, tint: "bg-[#F2F2F7] text-[#1D1D1F]" };
 }
 
 function getCardMetrics(item: TriagedInventoryItem, currencySymbol: string) {
@@ -88,17 +105,17 @@ function getCardMetrics(item: TriagedInventoryItem, currencySymbol: string) {
             ? "Due Today"
             : `${item.daysToExpiry}d to Expiry`
           : "Expiring Soon",
-      pillClass: "bg-[#FFDAD6] text-[#93000A]",
+      pillClass: "bg-[#FFE5E5] text-[#C4121A]",
       pillIcon: Clock,
-      rightLabel: "Suggested Promo",
+      rightLabel: "Suggested Offer",
       rightValue: formatMoney(offerPrice, currencySymbol),
       rightSub: discount > 0 ? `(-${discount}%)` : "",
-      rightValueClass: "text-[#146C43]",
+      rightValueClass: "text-[#0071E3]",
       barLabel: "Clearance urgency",
       barStat: `${pct}% Critical`,
-      barStatClass: "text-[#BA1A1A]",
+      barStatClass: "text-[#C4121A]",
       barFill: pct,
-      barClass: "bg-[#BA1A1A]",
+      barClass: "bg-[#FF3B30]",
       ctaLabel: "Promo Studio",
       ctaPrimary: true,
     };
@@ -109,17 +126,17 @@ function getCardMetrics(item: TriagedInventoryItem, currencySymbol: string) {
     const pct = Math.max(12, Math.min(95, Math.round((cover / 7) * 100)));
     return {
       pillText: cover <= 0 ? "Out of Stock" : `Low: ${cover}d left`,
-      pillClass: "bg-[#FEF3C7] text-[#92400E]",
+      pillClass: "bg-[#FFF3E0] text-[#B25000]",
       pillIcon: AlertTriangle,
       rightLabel: "Daily Velocity",
       rightValue: `${item.avgDailySales}`,
       rightSub: `${item.unit}/day`,
-      rightValueClass: "text-[#181C23]",
+      rightValueClass: "text-[#1D1D1F]",
       barLabel: "Stock cover left",
       barStat: `${pct}% in bin`,
-      barStatClass: "text-[#B45309]",
+      barStatClass: "text-[#B25000]",
       barFill: pct,
-      barClass: "bg-[#D97706]",
+      barClass: "bg-[#FF9500]",
       ctaLabel: `Reorder +${item.recommendedReorderQty}`,
       ctaPrimary: false,
     };
@@ -132,18 +149,20 @@ function getCardMetrics(item: TriagedInventoryItem, currencySymbol: string) {
         : Math.max(30, Math.min(95, Math.round((item.daysOfSupply / 120) * 100)));
     return {
       pillText:
-        item.avgDailySales === 0 ? "0 Sales/day" : `Slow: ${item.avgDailySales}/d`,
-      pillClass: "bg-[#EDE9FE] text-[#5B21B6]",
+        item.avgDailySales === 0
+          ? "0 Sales/day"
+          : `Slow: ${item.avgDailySales}/d`,
+      pillClass: "bg-[#EEF0FF] text-[#4338CA]",
       pillIcon: Archive,
       rightLabel: "Tied Capital",
       rightValue: formatMoney(item.capitalAtRisk, currencySymbol),
       rightSub: "",
-      rightValueClass: "text-[#5B21B6]",
+      rightValueClass: "text-[#4338CA]",
       barLabel: "Shelf stagnation",
       barStat: item.daysOfSupply ? `${item.daysOfSupply}d cover` : "Idle stock",
-      barStatClass: "text-[#5B21B6]",
+      barStatClass: "text-[#4338CA]",
       barFill: pct,
-      barClass: "bg-[#6D28D9]",
+      barClass: "bg-[#5856D6]",
       ctaLabel: discount > 0 ? `Bundle (-${discount}%)` : "Bundle Deal",
       ctaPrimary: true,
     };
@@ -151,17 +170,17 @@ function getCardMetrics(item: TriagedInventoryItem, currencySymbol: string) {
 
   return {
     pillText: "Healthy",
-    pillClass: "bg-[#E7F3EC] text-[#0F5132]",
+    pillClass: "bg-[#E8F8EE] text-[#1B7A37]",
     pillIcon: CheckCircle2,
     rightLabel: "Gross Margin",
     rightValue: `${item.grossMarginPercent}%`,
     rightSub: `${item.avgDailySales}/day`,
-    rightValueClass: "text-[#146C43]",
+    rightValueClass: "text-[#1B7A37]",
     barLabel: "Turn health",
     barStat: item.daysOfSupply ? `${item.daysOfSupply}d supply` : "Balanced",
-    barStatClass: "text-[#146C43]",
+    barStatClass: "text-[#1B7A37]",
     barFill: 76,
-    barClass: "bg-[#146C43]",
+    barClass: "bg-[#34C759]",
     ctaLabel: "Feature Deal",
     ctaPrimary: false,
   };
@@ -245,26 +264,25 @@ export function TriageQueue({
     {
       key: "expiring_soon",
       label: `Expiring (${items.filter((i) => i.status === "expiring_soon").length})`,
-      dot: "bg-[#BA1A1A]",
+      dot: "bg-[#FF3B30]",
     },
     {
       key: "stockout_risk",
       label: `Low Stock (${items.filter((i) => i.status === "stockout_risk").length})`,
-      dot: "bg-[#D97706]",
+      dot: "bg-[#FF9500]",
     },
     {
       key: "dead_stock",
       label: `Slow (${items.filter((i) => i.status === "dead_stock").length})`,
-      dot: "bg-[#6D28D9]",
+      dot: "bg-[#5856D6]",
     },
     {
       key: "healthy",
       label: `Healthy (${items.filter((i) => i.status === "healthy").length})`,
-      dot: "bg-[#146C43]",
+      dot: "bg-[#34C759]",
     },
   ];
 
-  // Live teaser item for bottom WhatsApp + Standee cards when no campaign generated yet
   const teaserItem =
     items.find((i) => i.status === "expiring_soon") ??
     items.find((i) => i.status === "dead_stock") ??
@@ -285,40 +303,38 @@ export function TriageQueue({
 
   return (
     <section aria-labelledby="triage-queue-heading" className="space-y-6">
-      {/* Stitch Context Pill Bar: Filter Chips + Search + Sort */}
-      <div className="flex flex-col gap-3 rounded-3xl bg-white p-4 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            className="flex flex-wrap items-center gap-1 rounded-2xl bg-[#EBEEF8] p-1 sm:rounded-full"
-            role="group"
-            aria-label="Filter stock by triage bucket"
-          >
-            {filterChips.map((chip) => {
-              const active = statusFilter === chip.key;
-              return (
-                <button
-                  key={chip.key}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onStatusFilterChange(chip.key)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition",
-                    active
-                      ? "bg-white text-[#003820] shadow-xs"
-                      : "text-[#404942] hover:text-[#181C23]",
-                  )}
-                >
-                  {chip.dot && (
-                    <span
-                      aria-hidden="true"
-                      className={cn("h-1.5 w-1.5 rounded-full", chip.dot)}
-                    />
-                  )}
-                  {chip.label}
-                </button>
-              );
-            })}
-          </div>
+      {/* Apple Segmented Filter & Search Bar */}
+      <div className="flex flex-col gap-3 rounded-[24px] bg-white p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05] xl:flex-row xl:items-center xl:justify-between">
+        <div
+          className="flex flex-wrap items-center gap-1 rounded-2xl bg-[#F2F2F7] p-1 sm:rounded-full"
+          role="group"
+          aria-label="Filter stock by triage bucket"
+        >
+          {filterChips.map((chip) => {
+            const active = statusFilter === chip.key;
+            return (
+              <button
+                key={chip.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onStatusFilterChange(chip.key)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+                  active
+                    ? "bg-white text-[#1D1D1F] shadow-xs"
+                    : "text-[#6E6E73] hover:text-[#1D1D1F]",
+                )}
+              >
+                {chip.dot && (
+                  <span
+                    aria-hidden="true"
+                    className={cn("h-1.5 w-1.5 rounded-full", chip.dot)}
+                  />
+                )}
+                {chip.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -327,7 +343,7 @@ export function TriageQueue({
               Search inventory by product name, SKU, category, or supplier
             </label>
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#707971]"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]"
               aria-hidden="true"
             />
             <input
@@ -336,7 +352,7 @@ export function TriageQueue({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search item or category..."
-              className="h-10 w-full rounded-full bg-[#F1F3FE] pl-10 pr-4 text-xs font-medium text-[#181C23] placeholder:text-[#5B645E] transition focus:bg-white focus:ring-2 focus:ring-[#0F5132]/25"
+              className="h-10 w-full rounded-full bg-[#F2F2F7] pl-10 pr-4 text-xs font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] transition focus:bg-white focus:ring-2 focus:ring-[#0071E3]/30"
             />
           </div>
 
@@ -347,7 +363,7 @@ export function TriageQueue({
             id="triage-sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className="h-10 rounded-full bg-[#F1F3FE] px-3.5 text-xs font-semibold text-[#181C23]"
+            className="h-10 rounded-full bg-[#F2F2F7] px-4 text-xs font-semibold text-[#1D1D1F]"
           >
             <option value="urgency">Sort: Urgency</option>
             <option value="risk">Sort: Value at Risk</option>
@@ -356,37 +372,37 @@ export function TriageQueue({
         </div>
       </div>
 
-      {/* Section Title */}
+      {/* Section Heading */}
       <div className="flex items-end justify-between gap-2 px-1">
         <div>
           <h2
             id="triage-queue-heading"
-            className="font-display text-xl font-bold tracking-tight text-[#181C23]"
+            className="font-display text-xl font-bold tracking-tight text-[#1D1D1F]"
           >
             Active Floor Ledger
           </h2>
-          <p className="text-xs text-[#404942]">
-            Tap any product to launch a flash promo or update live stock counts
+          <p className="text-xs text-[#6E6E73]">
+            Tap any product to launch a flash promo or update live shelf counts
           </p>
         </div>
-        <span className="hidden rounded-full bg-[#EBEEF8] px-3 py-1 text-xs font-semibold text-[#404942] sm:inline-block">
-          Showing {filteredItems.length} of {items.length}
+        <span className="hidden rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#6E6E73] ring-1 ring-black/[0.06] sm:inline-block">
+          {filteredItems.length} of {items.length} items
         </span>
       </div>
 
-      {/* Stitch 3-Column Visual Product Card Grid */}
+      {/* 3-Column Visual Product Cards */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-3xl bg-white p-12 text-center shadow-sm ring-1 ring-[#E4E7F2]">
-          <p className="font-display text-base font-bold text-[#181C23]">
+        <div className="rounded-[28px] bg-white p-12 text-center shadow-sm ring-1 ring-black/[0.05]">
+          <p className="font-display text-base font-bold text-[#1D1D1F]">
             No items match this filter.
           </p>
-          <p className="mt-1 text-xs text-[#404942]">
+          <p className="mt-1 text-xs text-[#6E6E73]">
             Clear your search or add stock in the Add Stock tab.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, idx) => {
             const cat = getCategoryVisual(item.category);
             const CatIcon = cat.icon;
             const metrics = getCardMetrics(item, shop.currencySymbol);
@@ -398,10 +414,10 @@ export function TriageQueue({
             return (
               <article
                 key={item.id}
-                className="group flex flex-col justify-between rounded-3xl bg-white p-5 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(20,24,31,0.08)]"
+                data-tour={idx === 0 ? "first-product-card" : undefined}
+                className="group flex flex-col justify-between rounded-[28px] bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)]"
               >
                 <div>
-                  {/* Card Top Meta Row */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <span
@@ -412,7 +428,7 @@ export function TriageQueue({
                       >
                         <CatIcon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <span className="truncate text-[11px] font-bold uppercase tracking-wider text-[#404942]">
+                      <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                         {item.category}
                       </span>
                     </div>
@@ -432,41 +448,40 @@ export function TriageQueue({
                         disabled={isBusy}
                         onClick={() => handleDelete(item)}
                         aria-label={`Delete ${item.name}`}
-                        className="rounded-full p-1 text-[#707971] opacity-70 transition hover:bg-[#FFDAD6] hover:text-[#93000A] hover:opacity-100 disabled:opacity-40"
+                        className="rounded-full p-1 text-[#8E8E93] transition hover:bg-[#FFE5E5] hover:text-[#C4121A] disabled:opacity-40"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Product Title */}
                   <div className="mt-4">
-                    <h3 className="font-display text-lg font-bold leading-snug text-[#181C23] transition-colors group-hover:text-[#0F5132]">
+                    <h3 className="font-display text-lg font-bold leading-snug text-[#1D1D1F] transition-colors group-hover:text-[#0071E3]">
                       {item.name}
                     </h3>
-                    <p className="mt-0.5 truncate text-xs text-[#404942]">
+                    <p className="mt-0.5 truncate text-xs text-[#6E6E73]">
                       {item.sku}
                       {item.supplierName ? ` • ${item.supplierName}` : ""}
                     </p>
                   </div>
 
-                  {/* Signature Stitch Soft-Blue Pricing & Suggestion Box */}
-                  <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F1F3FE] px-4 py-3">
+                  {/* Clean Apple-Gray Inset Pricing Box */}
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F5F5F7] px-4 py-3">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#5B645E]">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                         Store MRP
                       </p>
-                      <p className="font-display text-lg font-extrabold tabular-nums text-[#181C23]">
+                      <p className="font-display text-lg font-bold tabular-nums text-[#1D1D1F]">
                         {formatMoney(item.sellingPrice, shop.currencySymbol)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#146C43]">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
                         {metrics.rightLabel}
                       </p>
                       <p
                         className={cn(
-                          "font-display text-lg font-extrabold tabular-nums",
+                          "font-display text-lg font-bold tabular-nums",
                           metrics.rightValueClass,
                         )}
                       >
@@ -480,10 +495,9 @@ export function TriageQueue({
                     </div>
                   </div>
 
-                  {/* Visual Progress Indicator */}
                   <div className="mt-4 space-y-1.5">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-[#404942]">
+                      <span className="font-medium text-[#6E6E73]">
                         {metrics.barLabel}
                       </span>
                       <span
@@ -495,7 +509,7 @@ export function TriageQueue({
                         {metrics.barStat}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#EBEEF8]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#F2F2F7]">
                       <div
                         style={{ width: `${metrics.barFill}%` }}
                         className={cn(
@@ -507,19 +521,19 @@ export function TriageQueue({
                   </div>
                 </div>
 
-                {/* Card Footer: Tactile Pill Stepper + Crisp Action Pill */}
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#EBEEF8] pt-4">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F1F3FE] px-2 py-1">
+                {/* Card Footer */}
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#F2F2F7] pt-4">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F2F7] px-2 py-1">
                     <button
                       type="button"
                       disabled={isBusy || item.quantity <= 0}
                       onClick={() => handleStepQuantity(item, -1)}
                       aria-label={`Decrease quantity for ${item.name}`}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[#181C23] transition hover:bg-white disabled:opacity-40"
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-[#1D1D1F] transition hover:bg-white disabled:opacity-40"
                     >
                       <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
-                    <span className="min-w-[3.75rem] text-center text-xs font-bold tabular-nums text-[#181C23]">
+                    <span className="min-w-[3.75rem] text-center text-xs font-bold tabular-nums text-[#1D1D1F]">
                       {item.quantity} {item.unit}
                     </span>
                     <button
@@ -527,7 +541,7 @@ export function TriageQueue({
                       disabled={isBusy}
                       onClick={() => handleStepQuantity(item, 1)}
                       aria-label={`Increase quantity for ${item.name}`}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[#181C23] transition hover:bg-white disabled:opacity-40"
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-[#1D1D1F] transition hover:bg-white disabled:opacity-40"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -538,10 +552,10 @@ export function TriageQueue({
                       type="button"
                       onClick={() =>
                         onNotify(
-                          `Added ${item.name} (+${item.recommendedReorderQty} ${item.unit}) — use Reorder CSV or WhatsApp above to send to ${item.supplierName || "your supplier"}.`,
+                          `Queued ${item.name} (+${item.recommendedReorderQty} ${item.unit}) — tap Reorder CSV or WhatsApp above to send to ${item.supplierName || "your supplier"}.`,
                         )
                       }
-                      className="inline-flex h-9 items-center gap-1 rounded-full bg-[#0F5132] px-4 text-xs font-bold text-white transition hover:bg-[#146C43]"
+                      className="inline-flex h-9 items-center gap-1 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition hover:bg-[#3A3A3C]"
                     >
                       {metrics.ctaLabel}
                     </button>
@@ -551,10 +565,10 @@ export function TriageQueue({
                       data-tour={isTourTarget ? "first-promo-btn" : undefined}
                       onClick={() => onPromoteItem(item)}
                       className={cn(
-                        "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-bold transition",
+                        "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition",
                         metrics.ctaPrimary
-                          ? "bg-[#0F5132] text-white shadow-xs hover:bg-[#146C43]"
-                          : "bg-[#EBEEF8] text-[#181C23] hover:bg-[#DFE2EC]",
+                          ? "bg-[#0071E3] text-white shadow-xs hover:bg-[#0077ED]"
+                          : "bg-[#F2F2F7] text-[#1D1D1F] hover:bg-[#E5E5EA]",
                       )}
                     >
                       <span>{metrics.ctaLabel}</span>
@@ -568,36 +582,35 @@ export function TriageQueue({
         </div>
       )}
 
-      {/* Bottom Stitch Visual Quick-Share Preview Row */}
+      {/* Bottom Quick-Share Teaser Row */}
       {teaserItem && (
         <div className="grid grid-cols-1 gap-5 pt-2 lg:grid-cols-2">
-          {/* WhatsApp Broadcast Teaser */}
-          <div className="flex flex-col justify-between rounded-3xl bg-white p-6 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80">
+          <div className="flex flex-col justify-between rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#E7F3EC] text-[#0F5132]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#E8F8EE] text-[#1B7A37]">
                     <Send className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <h3 className="font-display text-base font-bold text-[#181C23]">
+                    <h3 className="font-display text-base font-bold text-[#1D1D1F]">
                       WhatsApp Community Broadcast
                     </h3>
-                    <p className="text-xs text-[#404942]">
-                      Instant neighborhood deal copy in English, Hinglish or Hindi
+                    <p className="text-xs text-[#6E6E73]">
+                      Instant local deal copy in English, Hinglish or Hindi
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#9FF1BD] px-2.5 py-1 text-[11px] font-bold text-[#005230]">
+                <span className="rounded-full bg-[#E8F8EE] px-2.5 py-1 text-[11px] font-bold text-[#1B7A37]">
                   {latestCampaign ? "Ready" : "1-Click AI"}
                 </span>
               </div>
 
-              <div className="mt-4 rounded-2xl bg-[#E7F3EC]/70 p-4 ring-1 ring-[#CEE8D8]">
-                <p className="text-xs font-bold text-[#0F5132]">
+              <div className="mt-4 rounded-2xl bg-[#F5F5F7] p-4">
+                <p className="text-xs font-bold text-[#1D1D1F]">
                   {shop.name} &bull; Flash Deal Preview
                 </p>
-                <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#181C23]">
+                <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#424245]">
                   {latestCampaign
                     ? latestCampaign.promo.whatsappBroadcast
                     : `Neighborhood alert: Grab ${teaserItem.name} at ${formatMoney(teaserOfferPrice, shop.currencySymbol)} (Save ${teaserDiscount}% off MRP ${formatMoney(teaserMrp, shop.currencySymbol)}) today at ${shop.name}, ${shop.locality}!`}
@@ -606,7 +619,7 @@ export function TriageQueue({
             </div>
 
             <div className="mt-4 flex items-center justify-between gap-3">
-              <span className="text-xs font-medium text-[#404942]">
+              <span className="text-xs font-medium text-[#6E6E73]">
                 {shop.locality}
               </span>
               <button
@@ -616,7 +629,7 @@ export function TriageQueue({
                     ? onOpenPromoStudio()
                     : onPromoteItem(teaserItem)
                 }
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#003820] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0F5132]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#3A3A3C]"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden="true" />
                 {latestCampaign ? "Open & Share" : "Generate Broadcast"}
@@ -624,52 +637,51 @@ export function TriageQueue({
             </div>
           </div>
 
-          {/* Smart Shelf Talker Standee Teaser */}
-          <div className="flex flex-col justify-between rounded-3xl bg-white p-6 shadow-[0_1px_8px_rgba(20,24,31,0.05)] ring-1 ring-[#E4E7F2]/80">
+          <div className="flex flex-col justify-between rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.05]">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#F1F3FE] text-[#181C23]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#EBF4FF] text-[#0071E3]">
                     <Printer className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <h3 className="font-display text-base font-bold text-[#181C23]">
+                    <h3 className="font-display text-base font-bold text-[#1D1D1F]">
                       Smart Shelf Talker Poster
                     </h3>
-                    <p className="text-xs text-[#404942]">
+                    <p className="text-xs text-[#6E6E73]">
                       Print-ready A4 &amp; countertop markdown standee
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#EBEEF8] px-2.5 py-1 text-[11px] font-semibold text-[#404942]">
+                <span className="rounded-full bg-[#F2F2F7] px-2.5 py-1 text-[11px] font-semibold text-[#6E6E73]">
                   A4 / PNG
                 </span>
               </div>
 
-              <div className="mt-4 flex items-center justify-center rounded-2xl bg-[#F1F3FE] p-4">
-                <div className="flex w-full max-w-sm items-center justify-between gap-4 rounded-2xl border-2 border-dashed border-[#C0C9C0] bg-white px-5 py-4 shadow-xs">
+              <div className="mt-4 flex items-center justify-center rounded-2xl bg-[#F5F5F7] p-4">
+                <div className="flex w-full max-w-sm items-center justify-between gap-4 rounded-2xl border border-dashed border-[#C7C7CC] bg-white px-5 py-4 shadow-xs">
                   <div className="min-w-0">
-                    <span className="inline-block rounded bg-[#9FF1BD] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#005230]">
+                    <span className="inline-block rounded-full bg-[#EBF4FF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0071E3]">
                       Today&apos;s Fresh Pick
                     </span>
-                    <p className="mt-1.5 truncate font-display text-sm font-bold text-[#181C23]">
+                    <p className="mt-1.5 truncate font-display text-sm font-bold text-[#1D1D1F]">
                       {latestCampaign
                         ? latestCampaign.itemNames.join(" + ")
                         : teaserItem.name}
                     </p>
                     <p className="mt-1 flex items-baseline gap-2">
-                      <span className="font-display text-2xl font-extrabold tabular-nums text-[#0F5132]">
+                      <span className="font-display text-2xl font-bold tabular-nums text-[#1D1D1F]">
                         {formatMoney(teaserOfferPrice, shop.currencySymbol)}
                       </span>
-                      <span className="text-xs font-medium text-[#707971] line-through">
+                      <span className="text-xs font-medium text-[#8E8E93] line-through">
                         {formatMoney(teaserMrp, shop.currencySymbol)}
                       </span>
-                      <span className="text-xs font-bold text-[#BA1A1A]">
+                      <span className="text-xs font-bold text-[#C4121A]">
                         -{teaserDiscount}%
                       </span>
                     </p>
                   </div>
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#003820] text-center font-display text-xs font-extrabold leading-tight text-white">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1D1D1F] text-center font-display text-xs font-bold leading-tight text-white">
                     SAVE
                     <br />
                     {teaserDiscount}%
@@ -686,7 +698,7 @@ export function TriageQueue({
                     ? onOpenPromoStudio()
                     : onPromoteItem(teaserItem)
                 }
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0F5132] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#146C43]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0071E3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0077ED]"
               >
                 <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                 {latestCampaign ? "Print / Download Poster" : "Customize Poster"}
